@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- Hide from search engines during pre-season trials -->
   <meta name="robots" content="noindex, nofollow" />
-  <title>UCAFC Women's Competitive Squad — 2027 Pre-Season Trial Hub</title>
+  <title>UCAFC Women's Pre Season Hub</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -107,20 +107,9 @@
   <!-- Optional Site-Wide Pre-Season Trial Passcode Gate -->
   <div id="player-gate-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-obsidian-950/95 backdrop-blur-md p-4">
     <div class="bg-obsidian-800 border border-ucgold/40 rounded-2xl w-full max-w-sm p-6 shadow-2xl animate-fade text-center">
-      <svg class="w-14 h-14 mx-auto mb-3 drop-shadow-md" viewBox="0 0 100 115" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="UCAFC Crest">
-        <path d="M50 4L92 18V56C92 82 73 101 50 111C27 101 8 82 8 56V18L50 4Z" fill="#6B1D2A" stroke="#D4AF37" stroke-width="5"/>
-        <path d="M50 12L84 23V55C84 76 68 92 50 101C32 92 16 76 16 55V23L50 12Z" fill="#09090B" stroke="#D4AF37" stroke-width="1.5" stroke-opacity="0.5"/>
-        <path d="M16 48H84V67H16V48Z" fill="#6B1D2A" stroke="#D4AF37" stroke-width="1.5"/>
-        <text x="50" y="61" text-anchor="middle" fill="#E5C158" font-family="Inter, sans-serif" font-weight="900" font-size="16" letter-spacing="1.5">UCAFC</text>
-        <circle cx="50" cy="31" r="9" fill="none" stroke="#D4AF37" stroke-width="2"/>
-        <path d="M44 31L50 25L56 31L50 37Z" fill="#D4AF37"/>
-        <text x="50" y="85" text-anchor="middle" fill="#D4AF37" font-family="Inter, sans-serif" font-weight="700" font-size="7.5" letter-spacing="0.8">COMP SQUAD</text>
-      </svg>
-      <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/40 px-2.5 py-0.5 rounded-full mb-2">
-        Pre-Season Trial Edition
-      </span>
+      <img src="logo.png" alt="UC Football Crest" class="w-16 h-16 mx-auto mb-3 object-contain drop-shadow-md" />
       <h2 class="text-xl font-black text-white mb-1">Welcome to the Hub</h2>
-      <p class="text-xs text-zinc-400 mb-5">Enter the pre-season trial passcode to preview the UCAFC Women's First XI Digital Hub.</p>
+      <p class="text-xs text-zinc-400 mb-5">Enter the passcode to open the UCAFC Women's Pre Season Hub.</p>
       <form onsubmit="handlePlayerGateSubmit(event)" class="space-y-3">
         <input id="player-gate-input" type="text" placeholder="Enter passcode" autocomplete="off"
           class="w-full text-center text-lg uppercase tracking-widest font-bold bg-obsidian-950 border border-zinc-700 focus:border-ucgold focus:ring-1 focus:ring-ucgold rounded-xl py-2.5 text-white outline-none transition" />
@@ -153,12 +142,11 @@
       <p class="text-sm text-zinc-300 mb-4">Enter your 4-digit coaching PIN to unlock the staff dashboard, focus banner editor, and trial feedback previews.</p>
       <form onsubmit="handlePinSubmit(event)" class="space-y-4">
         <div>
-          <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
-            class="w-full text-center text-2xl tracking-[0.5em] font-bold bg-obsidian-950 border border-zinc-700 focus:border-ucgold focus:ring-1 focus:ring-ucgold rounded-xl py-3 text-white outline-none transition" />
+          <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"
+            class="w-full text-center text-2xl tracking-[0.4em] font-bold bg-obsidian-950 border border-zinc-700 focus:border-ucgold focus:ring-1 focus:ring-ucgold rounded-xl py-3 text-white outline-none transition" />
           <p id="pin-error" class="text-xs text-red-400 mt-2 hidden text-center font-medium">Incorrect PIN. Please try again.</p>
         </div>
-        <div class="flex items-center justify-between text-[11px] text-zinc-500 px-1">
-          <span>Demo PIN: <strong class="text-ucgold">2027</strong></span>
+        <div class="flex items-center justify-end text-[11px] text-zinc-500 px-1">
           <span>UCAFC Staff Only</span>
         </div>
         <button type="submit" class="w-full bg-ucmaroon hover:bg-ucmaroon-light text-white font-semibold py-3 rounded-xl border border-ucgold/30 transition shadow-lg">
@@ -173,24 +161,12 @@
     <!-- Brand Crest -->
     <div class="p-5 border-b border-zinc-800/80">
       <div class="flex items-center gap-3">
-        <svg class="w-11 h-11 shrink-0 drop-shadow-md" viewBox="0 0 100 115" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="UCAFC Crest">
-          <path d="M50 4L92 18V56C92 82 73 101 50 111C27 101 8 82 8 56V18L50 4Z" fill="#6B1D2A" stroke="#D4AF37" stroke-width="5"/>
-          <path d="M50 12L84 23V55C84 76 68 92 50 101C32 92 16 76 16 55V23L50 12Z" fill="#09090B" stroke="#D4AF37" stroke-width="1.5" stroke-opacity="0.5"/>
-          <path d="M16 48H84V67H16V48Z" fill="#6B1D2A" stroke="#D4AF37" stroke-width="1.5"/>
-          <text x="50" y="61" text-anchor="middle" fill="#E5C158" font-family="Inter, sans-serif" font-weight="900" font-size="16" letter-spacing="1.5">UCAFC</text>
-          <circle cx="50" cy="31" r="9" fill="none" stroke="#D4AF37" stroke-width="2"/>
-          <path d="M44 31L50 25L56 31L50 37Z" fill="#D4AF37"/>
-          <text x="50" y="85" text-anchor="middle" fill="#D4AF37" font-family="Inter, sans-serif" font-weight="700" font-size="7.5" letter-spacing="0.8">COMP SQUAD</text>
-        </svg>
+        <img src="logo.png" alt="UC Football Crest" class="w-12 h-12 shrink-0 object-contain drop-shadow-md" />
         <div>
           <div class="text-sm font-black tracking-wide text-white leading-none">UCAFC</div>
           <div class="text-[11px] font-semibold text-ucgold mt-1">Women's Competitive Squad</div>
           <div class="text-[10px] text-zinc-500 font-medium">2027 Season Hub</div>
         </div>
-      </div>
-      <!-- Prominent Trial Badge -->
-      <div class="mt-3 w-full text-center text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-lg">
-        Pre-Season Trial Edition
       </div>
     </div>
 
@@ -223,17 +199,12 @@
   <!-- Mobile Top Header -->
   <header class="lg:hidden sticky top-0 z-40 bg-obsidian-950/95 backdrop-blur-md border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-2.5">
-      <svg class="w-8 h-8 shrink-0" viewBox="0 0 100 115" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M50 4L92 18V56C92 82 73 101 50 111C27 101 8 82 8 56V18L50 4Z" fill="#6B1D2A" stroke="#D4AF37" stroke-width="5"/>
-        <path d="M16 48H84V67H16V48Z" fill="#09090B" stroke="#D4AF37" stroke-width="2"/>
-        <text x="50" y="61" text-anchor="middle" fill="#E5C158" font-family="Inter, sans-serif" font-weight="900" font-size="16">UC</text>
-      </svg>
+      <img src="logo.png" alt="UC Football Crest" class="w-9 h-9 shrink-0 object-contain" />
       <div>
         <div class="flex items-center gap-1.5">
-          <span class="text-sm font-black text-white leading-tight">UCAFC <span class="text-ucgold">W1</span></span>
-          <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">Trial</span>
+          <span class="text-sm font-black text-white leading-tight">UCAFC <span class="text-ucgold">WCS</span></span>
         </div>
-        <div id="mobile-header-subtitle" class="text-[10px] text-zinc-400 font-medium">Player Preview • 2027</div>
+        <div id="mobile-header-subtitle" class="text-[10px] text-zinc-400 font-medium">Player Hub • 2027</div>
       </div>
     </div>
     <div class="flex items-center gap-2">
@@ -262,20 +233,19 @@
     // =========================================================================
     const ENABLE_PLAYER_GATE = false; // Set to true to require passcode on load
     const PLAYER_PASSCODES = ["TRIAL2027", "UCAFC"];
-    const COACH_PIN = "2027";
-    const STORAGE_KEY = "ucafc_w1_2027_trial_v1";
+    const COACH_PIN = "092730";
+    const STORAGE_KEY = "ucafc_wcs_2027_v2";
 
     // =========================================================================
-    // REDACTED PRE-SEASON TRIAL DEMO DATA (Persisted to localStorage)
+    // DEFAULT DATA (Persisted to localStorage)
     // =========================================================================
     const DEFAULT_STATE = {
       weeklyFocus: {
         opponent: "Pre-Season Open Trials",
-        competition: "2027 Pre-Season Trial Hub",
+        competition: "UCAFC Women's Pre Season Hub",
         dateTime: "Tue & Thu • 6:30 PM KO",
         venue: "Ilam Fields (Field 2 / Turf)",
-        cue: "Work rate, positive communication, and sharp scanning before receiving. This is a preview hub — please share layout feedback with the coaching staff!",
-        kit: "Training Top (Maroon / Black)"
+        cue: "Work rate, positive communication, and sharp scanning before receiving."
       },
       videos: [
         {
@@ -567,8 +537,8 @@
     const PLAYER_NAV = [
       { id: "home", label: "Dashboard", shortLabel: "Home", icon: "home" },
       { id: "attendance", label: "Attendance", shortLabel: "Attend", icon: "clipboard-check" },
-      { id: "tactics", label: "Tactics Board", shortLabel: "Board", icon: "lock" },
-      { id: "video", label: "Video Hub", shortLabel: "Video", icon: "lock" },
+      { id: "tactics", label: "Tactics Board", shortLabel: "Board", icon: "layout-grid" },
+      { id: "video", label: "Video Hub", shortLabel: "Video", icon: "play-circle" },
       { id: "schedule", label: "Training", shortLabel: "Schedule", icon: "calendar" },
       { id: "setpieces", label: "Set Pieces", shortLabel: "Set Pieces", icon: "flag" }
     ];
@@ -733,7 +703,7 @@
       if (appMode === "player") {
         deskPlayerBtn.className = "flex-1 text-xs font-semibold py-2 rounded-lg transition flex items-center justify-center gap-1.5 bg-ucmaroon text-white shadow";
         deskCoachBtn.className = "flex-1 text-xs font-semibold py-2 rounded-lg transition flex items-center justify-center gap-1.5 text-zinc-400 hover:text-white";
-        mobSub.textContent = "Player Preview • 2027";
+        mobSub.textContent = "Player Hub • 2027";
         mobLabel.textContent = coachUnlocked ? "Coach" : "Staff PIN";
         mobIcon.setAttribute("data-lucide", coachUnlocked ? "shield-check" : "lock");
       } else {
@@ -816,32 +786,23 @@
       const latestVideo = state.videos[0];
       return `
         <div class="space-y-6 animate-fade">
-          <!-- Trial Notice Banner -->
-          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200">
-            <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
-            <div>
-              <strong class="text-amber-300">Pre-Season Trial Edition:</strong> You are previewing the layout and features of our 2027 digital hub. Full tactical playbooks, specific role triggers, and set-piece routines unlock after final squad selection.
-            </div>
-          </div>
-
           <!-- Weekly Focus Hero Banner -->
           <section class="banner-gradient rounded-2xl p-5 sm:p-7 shadow-xl relative overflow-hidden">
             <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-ucgold/10 blur-3xl pointer-events-none"></div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-ucgold/15 text-ucgold-light border border-ucgold/40 px-3 py-1 rounded-full">
-                <i data-lucide="sparkles" class="w-3 h-3"></i> Weekly Focus • Pre-Season
+                <i data-lucide="sparkles" class="w-3 h-3"></i> Weekly Focus
               </span>
               <span class="text-xs font-medium text-zinc-300">${f.competition}</span>
             </div>
 
             <div class="grid md:grid-cols-5 gap-5 items-end">
               <div class="md:col-span-3">
-                <div class="text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-1">UCAFC Women's First XI</div>
+                <div class="text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-1">UCAFC Women's Competitive Squad</div>
                 <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight">${f.opponent}</h1>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 text-xs sm:text-sm text-zinc-200 font-medium">
                   <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4 text-ucgold"></i> ${f.dateTime}</span>
                   <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-ucgold"></i> ${f.venue}</span>
-                  <span class="flex items-center gap-1.5"><i data-lucide="shirt" class="w-4 h-4 text-ucgold"></i> ${f.kit}</span>
                 </div>
               </div>
               <div class="md:col-span-2 bg-obsidian-950/75 border border-ucgold/30 rounded-xl p-4">
@@ -865,66 +826,58 @@
 
             <button onclick="navigate('tactics')" class="card-surface rounded-2xl p-4 sm:p-5 text-left group">
               <div class="w-10 h-10 rounded-xl bg-ucmaroon/30 border border-ucmaroon-light/50 flex items-center justify-center text-ucgold mb-3 group-hover:scale-105 transition">
-                <i data-lucide="lock" class="w-5 h-5"></i>
+                <i data-lucide="layout-grid" class="w-5 h-5"></i>
               </div>
               <div class="text-sm sm:text-base font-bold text-white">Tactics Board</div>
-              <div class="text-xs text-zinc-400 mt-0.5">Locked preview</div>
+              <div class="text-xs text-zinc-400 mt-0.5">Basic 4-3-3 shape</div>
             </button>
 
             <button onclick="navigate('video')" class="card-surface rounded-2xl p-4 sm:p-5 text-left group">
               <div class="w-10 h-10 rounded-xl bg-ucmaroon/30 border border-ucmaroon-light/50 flex items-center justify-center text-ucgold mb-3 group-hover:scale-105 transition">
-                <i data-lucide="lock" class="w-5 h-5"></i>
+                <i data-lucide="play-circle" class="w-5 h-5"></i>
               </div>
               <div class="text-sm sm:text-base font-bold text-white">Video Hub</div>
-              <div class="text-xs text-zinc-400 mt-0.5">Locked preview</div>
+              <div class="text-xs text-zinc-400 mt-0.5">${state.videos.length} match & clip links</div>
             </button>
 
             <button onclick="navigate('setpieces')" class="card-surface rounded-2xl p-4 sm:p-5 text-left group">
               <div class="w-10 h-10 rounded-xl bg-ucmaroon/30 border border-ucmaroon-light/50 flex items-center justify-center text-ucgold mb-3 group-hover:scale-105 transition">
-                <i data-lucide="lock" class="w-5 h-5"></i>
+                <i data-lucide="flag" class="w-5 h-5"></i>
               </div>
               <div class="text-sm sm:text-base font-bold text-white">Set Pieces</div>
-              <div class="text-xs text-zinc-400 mt-0.5">Locked preview</div>
+              <div class="text-xs text-zinc-400 mt-0.5">Corners & free kicks</div>
             </button>
           </section>
 
           <!-- Two Column Summary -->
           <section class="grid lg:grid-cols-2 gap-4">
-            <div class="card-surface rounded-2xl p-5 flex flex-col justify-between">
+            <div class="card-surface rounded-2xl p-5 flex flex-col justify-between gap-4">
               <div>
-                <div class="flex items-center justify-between mb-3">
-                  <span class="text-xs font-bold uppercase tracking-wider text-ucgold">Video Hub Preview</span>
-                  <button onclick="navigate('video')" class="text-xs text-zinc-400 hover:text-white underline">View all</button>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-ucgold">Latest Video</span>
+                  <span class="text-[11px] text-zinc-500">${latestVideo ? latestVideo.date : ''}</span>
                 </div>
-                ${latestVideo ? `
-                  <h3 class="text-base font-bold text-white">${latestVideo.title}</h3>
-                  <div class="flex items-center gap-3 text-xs text-zinc-400 mt-1.5 mb-4">
-                    <span class="px-2 py-0.5 rounded-md bg-obsidian-700 text-zinc-200 border border-zinc-700">${latestVideo.category}</span>
-                    <span>${latestVideo.date}</span>
-                  </div>
-                ` : '<p class="text-sm text-zinc-400">No videos added yet.</p>'}
+                <h2 class="text-base font-bold text-white">${latestVideo ? latestVideo.title : 'No videos yet'}</h2>
+                <p class="text-xs text-zinc-400 mt-1">${latestVideo ? latestVideo.opponent : ''}</p>
               </div>
-              ${latestVideo ? `
-                <a href="${latestVideo.url}" target="_blank" rel="noopener noreferrer"
-                  class="inline-flex items-center justify-center gap-2 bg-ucmaroon hover:bg-ucmaroon-light text-white text-sm font-semibold py-2.5 px-4 rounded-xl border border-ucgold/30 transition">
-                  <i data-lucide="external-link" class="w-4 h-4"></i> Open Sample Link
-                </a>
-              ` : ''}
+              <button onclick="navigate('video')" class="inline-flex items-center justify-center gap-2 bg-ucmaroon hover:bg-ucmaroon-light text-white text-xs font-semibold py-2.5 px-4 rounded-xl border border-ucgold/30 transition self-start">
+                <i data-lucide="play-circle" class="w-4 h-4"></i> Open Video Hub
+              </button>
             </div>
 
-            <div class="card-surface rounded-2xl p-5">
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-bold uppercase tracking-wider text-ucgold">This Week's Schedule</span>
-                <button onclick="navigate('schedule')" class="text-xs text-zinc-400 hover:text-white underline">Full planner</button>
+            <div class="card-surface rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-ucgold">This Week's Training</span>
+                <button onclick="navigate('schedule')" class="text-xs text-ucgold hover:underline font-semibold">Full Schedule</button>
               </div>
-              <div class="space-y-2.5">
-                ${state.training.map(t => `
-                  <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-obsidian-900 border border-zinc-800/90">
+              <div class="space-y-2">
+                ${state.training.slice(0, 2).map(t => `
+                  <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-obsidian-900 border border-zinc-800/80">
                     <div>
-                      <div class="text-xs font-bold text-white">${t.day} • <span class="text-ucgold">${t.time}</span></div>
-                      <div class="text-xs text-zinc-300 mt-0.5">${t.focus}</div>
-                      <div class="text-[11px] text-zinc-500 mt-0.5">${t.venue}</div>
+                      <div class="text-xs font-bold text-white">${t.day} • ${t.time.split('•')[0].trim()}</div>
+                      <div class="text-[11px] text-zinc-400">${t.venue}</div>
                     </div>
+                    <span class="text-[10px] font-semibold text-ucgold-light bg-ucmaroon/30 border border-ucgold/25 px-2 py-0.5 rounded-md shrink-0">Ilam</span>
                   </div>
                 `).join("")}
               </div>
@@ -934,25 +887,93 @@
       `;
     }
 
+    function setFormation(mode) {
+      formationMode = mode;
+      render();
+    }
+
+    function selectPosition(id) {
+      selectedPosId = id;
+      render();
+    }
+
+    function setVideoFilter(cat) {
+      videoFilter = cat;
+      render();
+    }
+
+    function setSetPieceTab(tab) {
+      setPieceTab = tab;
+      render();
+    }
+
     function viewTactics() {
+      const selected = TACTICAL_POSITIONS.find(p => p.id === selectedPosId) || TACTICAL_POSITIONS[0];
       return `
         <div class="space-y-5 animate-fade">
-          <div>
-            <h1 class="text-2xl font-black text-white">Tactics Board</h1>
-            <p class="text-xs sm:text-sm text-zinc-400">Interactive formation shapes and role-specific triggers.</p>
-          </div>
-          <div class="card-surface rounded-2xl p-8 sm:p-10 text-center space-y-3 border-amber-500/30">
-            <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-300">
-              <i data-lucide="lock" class="w-6 h-6"></i>
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-black text-white">Tactics Board</h1>
+              <p class="text-xs sm:text-sm text-zinc-400">Tap any position on the basic 4-3-3 shape to view key responsibilities.</p>
             </div>
-            <h2 class="text-lg font-black text-white">Locked Until Final Squad Selection</h2>
-            <p class="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto leading-relaxed">
-              The 2027 tactical board and positional role cards are locked during pre-season trials and will unlock once the final squad is confirmed.
-            </p>
-            <div class="pt-2">
-              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-obsidian-900 border border-zinc-700 text-zinc-300">
-                Pre-Season Preview Mode
-              </span>
+            <div class="bg-obsidian-800 p-1 rounded-xl inline-flex items-center gap-1 border border-zinc-800 self-start">
+              <button onclick="setFormation('att')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition ${formationMode === 'att' ? 'bg-ucmaroon text-white shadow' : 'text-zinc-400 hover:text-white'}">
+                In Possession
+              </button>
+              <button onclick="setFormation('def')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition ${formationMode === 'def' ? 'bg-ucgold text-obsidian-950 shadow' : 'text-zinc-400 hover:text-white'}">
+                Out of Possession
+              </button>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-5 gap-5 items-start">
+            <div class="lg:col-span-3 card-surface rounded-2xl p-4">
+              <div class="relative w-full aspect-[4/5] max-w-md mx-auto pitch-surface rounded-xl overflow-hidden">
+                <!-- Pitch markings -->
+                <div class="absolute inset-x-0 top-1/2 border-t border-white/25"></div>
+                <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full border border-white/25"></div>
+                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-2/5 h-[14%] border-b border-x border-white/25"></div>
+                <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-2/5 h-[14%] border-t border-x border-white/25"></div>
+
+                ${TACTICAL_POSITIONS.map(pos => {
+                  const coords = formationMode === 'att' ? pos.att : pos.def;
+                  const isActive = pos.id === selected.id;
+                  return `
+                    <button onclick="selectPosition('${pos.id}')"
+                      style="left:${coords.left}%; top:${coords.top}%; transform: translate(-50%, -50%);"
+                      class="player-dot absolute w-10 h-10 sm:w-11 sm:h-11 rounded-full flex flex-col items-center justify-center border-2 font-black text-[11px] leading-none shadow-lg ${
+                        isActive
+                          ? 'active bg-ucgold text-obsidian-950 border-white'
+                          : 'bg-ucmaroon text-white border-ucgold/80'
+                      }">
+                      <span>${pos.number}</span>
+                      <span class="text-[8px] font-bold opacity-90 mt-0.5">${pos.label}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <div class="lg:col-span-2 card-surface rounded-2xl p-5 space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-ucmaroon border border-ucgold/60 flex items-center justify-center text-ucgold font-black text-lg">
+                  ${selected.number}
+                </div>
+                <div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-ucgold">${formationMode === 'att' ? 'In Possession • 4-3-3' : 'Out of Possession • 4-3-3'}</div>
+                  <h2 class="text-lg font-black text-white">${selected.role.replace(' (Sample)', '')}</h2>
+                </div>
+              </div>
+              <div class="space-y-3">
+                <div class="p-3.5 rounded-xl bg-obsidian-900 border border-zinc-800">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-1">In Possession</div>
+                  <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">${selected.attacking}</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-obsidian-900 border border-zinc-800">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400 mb-1">Out of Possession</div>
+                  <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">${selected.defending}</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -960,25 +981,49 @@
     }
 
     function viewVideoHub() {
+      const categories = ["All", "Full Match VEO", "Attacking Principles", "Defensive Structure"];
+      const filtered = videoFilter === "All"
+        ? state.videos
+        : state.videos.filter(v => v.category === videoFilter);
+
       return `
         <div class="space-y-5 animate-fade">
-          <div>
-            <h1 class="text-2xl font-black text-white">Video Hub</h1>
-            <p class="text-xs sm:text-sm text-zinc-400">VEO / Hudl match replays, clips, and analysis links.</p>
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-black text-white">Video Hub</h1>
+              <p class="text-xs sm:text-sm text-zinc-400">VEO / Hudl match replays, clips, and analysis links.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${categories.map(cat => `
+                <button onclick="setVideoFilter('${cat}')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+                    videoFilter === cat
+                      ? 'bg-ucmaroon text-white border-ucgold/60'
+                      : 'bg-obsidian-800 text-zinc-400 border-zinc-800 hover:text-white'
+                  }">
+                  ${cat}
+                </button>
+              `).join("")}
+            </div>
           </div>
-          <div class="card-surface rounded-2xl p-8 sm:p-10 text-center space-y-3 border-amber-500/30">
-            <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-300">
-              <i data-lucide="lock" class="w-6 h-6"></i>
-            </div>
-            <h2 class="text-lg font-black text-white">Locked Until Final Squad Selection</h2>
-            <p class="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto leading-relaxed">
-              Match replays and video analysis clips are locked during pre-season trials and will unlock once the final 2027 squad is selected.
-            </p>
-            <div class="pt-2">
-              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-obsidian-900 border border-zinc-700 text-zinc-300">
-                Pre-Season Preview Mode
-              </span>
-            </div>
+
+          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${filtered.map(v => `
+              <div class="card-surface rounded-2xl p-5 flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-ucmaroon/30 text-ucgold-light border border-ucgold/30">${v.category}</span>
+                    <span class="text-[11px] text-zinc-500">${v.date}</span>
+                  </div>
+                  <h2 class="text-base font-bold text-white leading-snug">${v.title}</h2>
+                  <p class="text-xs text-zinc-400 mt-1">${v.opponent}</p>
+                </div>
+                <a href="${v.url}" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center justify-center gap-2 bg-ucmaroon hover:bg-ucmaroon-light text-white text-xs font-semibold py-2.5 px-4 rounded-xl border border-ucgold/30 transition">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Open Video Link
+                </a>
+              </div>
+            `).join("")}
           </div>
         </div>
       `;
@@ -1371,25 +1416,73 @@
     }
 
     function viewSetPieces() {
+      const tabs = [
+        { id: "att-corners", label: "Attacking Corners" },
+        { id: "def-corners", label: "Defending Corners" },
+        { id: "free-kicks", label: "Free Kicks" }
+      ];
+      const content = {
+        "att-corners": {
+          title: "Attacking Corners — Core Roles",
+          points: [
+            "Front-post runner attacks the near edge of the 6-yard box aggressively.",
+            "Central runners stagger starting positions to attack the penalty spot and far post.",
+            "Edge-of-box player holds for second balls and shoots or recycles possession.",
+            "Two defenders stay back in rest-defense to protect against the counter-attack."
+          ]
+        },
+        "def-corners": {
+          title: "Defending Corners — Core Roles",
+          points: [
+            "Zonal protectors guard the 6-yard box and react first to the drop zone.",
+            "Player-markers stay goal-side, arms length, watching both opponent and ball.",
+            "Near-post defender clears low driven deliveries early.",
+            "One wide player holds higher up the pitch as the transition outlet."
+          ]
+        },
+        "free-kicks": {
+          title: "Free Kicks & Restarts",
+          points: [
+            "Attacking wide free kicks: hold the defensive line and time curved runs from onside.",
+            "Defending wide free kicks: compact line at the edge of the box, drop as the ball is struck.",
+            "Always switch on quickly for short restarts and communicate who is on the ball."
+          ]
+        }
+      }[setPieceTab];
+
       return `
         <div class="space-y-5 animate-fade">
-          <div>
-            <h1 class="text-2xl font-black text-white">Set Pieces</h1>
-            <p class="text-xs sm:text-sm text-zinc-400">Attacking and defending corners, free kicks, and throw-ins.</p>
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-black text-white">Set Pieces</h1>
+              <p class="text-xs sm:text-sm text-zinc-400">Core roles for attacking and defending corners and free kicks.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${tabs.map(t => `
+                <button onclick="setSetPieceTab('${t.id}')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+                    setPieceTab === t.id
+                      ? 'bg-ucmaroon text-white border-ucgold/60'
+                      : 'bg-obsidian-800 text-zinc-400 border-zinc-800 hover:text-white'
+                  }">
+                  ${t.label}
+                </button>
+              `).join("")}
+            </div>
           </div>
-          <div class="card-surface rounded-2xl p-8 sm:p-10 text-center space-y-3 border-amber-500/30">
-            <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-300">
-              <i data-lucide="lock" class="w-6 h-6"></i>
-            </div>
-            <h2 class="text-lg font-black text-white">Locked Until Final Squad Selection</h2>
-            <p class="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto leading-relaxed">
-              Specific attacking and defending set-piece routines are locked during pre-season trials and will unlock once the final 2027 squad is selected.
-            </p>
-            <div class="pt-2">
-              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-obsidian-900 border border-zinc-700 text-zinc-300">
-                Pre-Season Preview Mode
-              </span>
-            </div>
+
+          <div class="card-surface rounded-2xl p-6 space-y-4">
+            <h2 class="text-lg font-black text-white flex items-center gap-2">
+              <i data-lucide="flag" class="w-5 h-5 text-ucgold"></i> ${content.title}
+            </h2>
+            <ul class="space-y-2.5">
+              ${content.points.map(pt => `
+                <li class="flex items-start gap-2.5 text-sm text-zinc-200 bg-obsidian-900 border border-zinc-800/80 rounded-xl p-3.5">
+                  <span class="w-2 h-2 rounded-full bg-ucgold mt-1.5 shrink-0"></span>
+                  <span>${pt}</span>
+                </li>
+              `).join("")}
+            </ul>
           </div>
         </div>
       `;
@@ -1405,7 +1498,7 @@
               <p class="text-xs sm:text-sm text-zinc-400">Update the Weekly Focus banner and staff notes.</p>
             </div>
             <button onclick="resetDemoData()" class="text-xs font-semibold px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-zinc-300 border border-zinc-700 transition self-start sm:self-auto">
-              Reset Trial Defaults
+              Reset Defaults
             </button>
           </div>
 
@@ -1422,13 +1515,9 @@
                 <label class="block text-xs font-semibold text-zinc-300 mb-1">Date & Time</label>
                 <input id="wf-dt" required value="${f.dateTime}" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
               </div>
-              <div>
+              <div class="sm:col-span-2">
                 <label class="block text-xs font-semibold text-zinc-300 mb-1">Venue</label>
                 <input id="wf-venue" required value="${f.venue}" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-zinc-300 mb-1">Kit</label>
-                <input id="wf-kit" required value="${f.kit}" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
               </div>
               <div class="sm:col-span-2">
                 <label class="block text-xs font-semibold text-zinc-300 mb-1">Weekly Tactical / Trial Cue</label>
@@ -1455,7 +1544,6 @@
       state.weeklyFocus.opponent = document.getElementById("wf-opp").value.trim();
       state.weeklyFocus.dateTime = document.getElementById("wf-dt").value.trim();
       state.weeklyFocus.venue = document.getElementById("wf-venue").value.trim();
-      state.weeklyFocus.kit = document.getElementById("wf-kit").value.trim();
       state.weeklyFocus.cue = document.getElementById("wf-cue").value.trim();
       saveState();
       showToast("Weekly Focus Banner updated!", "success");
