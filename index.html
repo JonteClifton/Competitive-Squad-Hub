@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- Hide from search engines during pre-season trials -->
+  <!-- Hide from search engines -->
   <meta name="robots" content="noindex, nofollow" />
-  <title>UCAFC Women's Pre Season Hub</title>
+  <title>UCAFC Women's Competitive Squad Hub</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -120,16 +120,16 @@
         </svg>
       </div>
       <h2 class="text-xl font-black text-white mb-1">Welcome to the Hub</h2>
-      <p class="text-xs text-zinc-400 mb-5">Enter the passcode to open the UCAFC Women's Pre Season Hub.</p>
+      <p class="text-xs text-zinc-400 mb-5">Enter the squad passcode to open the UCAFC Women's Competitive Squad Hub.</p>
       <form onsubmit="handlePlayerGateSubmit(event)" class="space-y-3">
         <input id="player-gate-input" type="text" placeholder="Enter passcode" autocomplete="off"
           class="w-full text-center text-lg uppercase tracking-widest font-bold bg-obsidian-950 border border-zinc-700 focus:border-ucgold focus:ring-1 focus:ring-ucgold rounded-xl py-2.5 text-white outline-none transition" />
         <p id="player-gate-error" class="text-xs text-red-400 hidden font-medium">Incorrect passcode. Please try again.</p>
         <button type="submit" class="w-full bg-ucmaroon hover:bg-ucmaroon-light text-white font-semibold py-2.5 rounded-xl border border-ucgold/30 transition shadow-lg">
-          Enter Trial Hub
+          Enter Squad Hub
         </button>
       </form>
-      <p class="text-[11px] text-zinc-500 mt-4">Demo Passcode: <strong class="text-ucgold">TRIAL2027</strong> (or <strong class="text-ucgold">UCAFC</strong>)</p>
+      <p class="text-[11px] text-zinc-500 mt-4">Squad Passcode: <strong class="text-ucgold">UCAFC2027</strong></p>
     </div>
   </div>
 
@@ -150,7 +150,7 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <p class="text-sm text-zinc-300 mb-4">Enter your 4-digit coaching PIN to unlock the staff dashboard, focus banner editor, and trial feedback previews.</p>
+      <p class="text-sm text-zinc-300 mb-4">Enter your coaching PIN to unlock the staff dashboard, focus banner editor, attendance manager, and opposition scouting.</p>
       <form onsubmit="handlePinSubmit(event)" class="space-y-4">
         <div>
           <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"
@@ -265,44 +265,55 @@
     // CONFIGURATION (Toggle Player Gate ON/OFF easily)
     // =========================================================================
     const ENABLE_PLAYER_GATE = false; // Set to true to require passcode on load
-    const PLAYER_PASSCODES = ["TRIAL2027", "UCAFC"];
+    const PLAYER_PASSCODES = ["UCAFC2027", "UCAFC"];
     const COACH_PIN = "092730";
-    const STORAGE_KEY = "ucafc_wcs_2027_v2";
+    const STORAGE_KEY = "ucafc_wcs_2027_season_v1";
 
     // =========================================================================
-    // DEFAULT DATA (Persisted to localStorage)
+    // DEFAULT DATA (Regular Season — Persisted to localStorage)
     // =========================================================================
     const DEFAULT_STATE = {
       weeklyFocus: {
-        opponent: "Pre-Season Open Trials",
-        competition: "UCAFC Women's Pre Season Hub",
-        dateTime: "Tue & Thu • 6:30 PM KO",
-        venue: "Ilam Fields (Field 2 / Turf)",
-        cue: "Work rate, positive communication, and sharp scanning before receiving."
+        firstXI: {
+          squadName: "First XI",
+          competition: "Women's Canterbury Premiership",
+          opponent: "Round 4 vs Coastal Spirit",
+          dateTime: "Sunday • 1:00 PM KO",
+          venue: "Ilam Fields (Field 1)",
+          cue: "Protect central spaces early, switch the point of attack quickly, and attack the box with numbers."
+        },
+        secondXI: {
+          squadName: "Second XI",
+          competition: "Women's Canterbury Championship",
+          opponent: "Round 4 vs Cashmere Technical Reserves",
+          dateTime: "Sunday • 11:00 AM KO",
+          venue: "Ilam Fields (Field 2)",
+          cue: "Play forward early when the space is on, stay connected defensively, and compete for every second ball."
+        }
       },
       videos: [
         {
           id: "v1",
-          title: "Sample VEO Link Slot — Full Match Replay",
+          title: "Round 3 Full Match Replay — vs Cashmere Technical",
           category: "Full Match VEO",
-          date: "Pre-Season",
-          opponent: "Preview Placeholder",
+          date: "Rd 3",
+          opponent: "Cashmere Technical",
           url: "https://app.veo.co/"
         },
         {
           id: "v2",
-          title: "Sample Hudl Slot — Attacking Principles",
+          title: "Attacking Principles — Switching Play & Final Third",
           category: "Attacking Principles",
-          date: "Pre-Season",
-          opponent: "Preview Placeholder",
+          date: "Rd 3",
+          opponent: "Highlight Reel",
           url: "https://www.hudl.com/"
         },
         {
           id: "v3",
-          title: "Sample Clip Slot — Defensive Compactness",
+          title: "Defensive Compactness & Rest Defense Review",
           category: "Defensive Structure",
-          date: "Pre-Season",
-          opponent: "Preview Placeholder",
+          date: "Rd 2",
+          opponent: "Team Analysis",
           url: "https://app.veo.co/"
         }
       ],
@@ -310,37 +321,37 @@
         {
           id: "p1",
           phase: "Phase 1: Build-Up",
-          subtitle: "Core Principle Preview",
+          subtitle: "Playing Through the First Line",
           cues: [
             "Maintain clear passing angles and open body shape to see the pitch.",
-            "Full 2027 build-up patterns & role-specific triggers unlock post-squad selection."
+            "Use the goalkeeper and centre backs patiently to draw pressure before playing forward."
           ]
         },
         {
           id: "p2",
           phase: "Phase 2: Progression & Width",
-          subtitle: "Core Principle Preview",
+          subtitle: "Controlling the Midfield",
           cues: [
             "Use width and depth to create space between opposition lines.",
-            "Detailed midfield rotations & tactical assignments are reserved for the final squad."
+            "Look to switch the point of attack when one side becomes congested."
           ]
         },
         {
           id: "p3",
           phase: "Phase 3: Final Third",
-          subtitle: "Core Principle Preview",
+          subtitle: "Creating & Finishing Chances",
           cues: [
             "Positive movement into the box with strong weak-side support.",
-            "Specific attacking combinations unlock post-squad selection."
+            "Commit to early runs across the front post and hold the edge of the box for second balls."
           ]
         },
         {
           id: "p4",
           phase: "Phase 4: Defensive Compactness",
-          subtitle: "Core Principle Preview",
+          subtitle: "Out of Possession",
           cues: [
             "Stay connected across units and work together to protect central spaces.",
-            "Full pressing triggers & transition cues unlock post-squad selection."
+            "Press aggressively on backward or heavy touches while maintaining cover behind."
           ]
         }
       ],
@@ -348,121 +359,132 @@
         {
           day: "Tuesday",
           time: "6:15 PM Arrival • 6:30–8:00 PM",
-          venue: "Ilam Fields (Turf / Field 2)",
-          focus: "Pre-Season Trial Session — Technical & Small-Sided Games",
+          venue: "Ilam Fields (Turf)",
+          focus: "MD-5 — Recovery, Technical Detail & Possession",
           notes: "Bring boots + trainers and water bottle."
         },
         {
           day: "Thursday",
           time: "6:15 PM Arrival • 6:30–8:00 PM",
           venue: "Ilam Fields (Field 2)",
-          focus: "Pre-Season Trial Session — Conditioning & 11v11 Scenarios",
-          notes: "Check in with staff on arrival at Ilam Fields."
+          focus: "MD-3 — Tactical Shape, Transition & Set Pieces",
+          notes: "Video review in clubrooms from 6:00 PM if notified."
         },
         {
-          day: "Weekend",
-          time: "TBC",
-          venue: "Ilam Fields / TBC",
-          focus: "Pre-Season Friendly / Recovery Slot",
-          notes: "Details will be shared in the squad group chat."
+          day: "Sunday",
+          time: "12:00 PM Meet • 1:00 PM KO",
+          venue: "Ilam Fields (Field 1)",
+          focus: "Matchday — Women's South Island League",
+          notes: "Full maroon kit. Arrive 60 mins prior to kick-off."
         }
       ],
       sessions: [
         {
           id: "s1",
-          title: "Pre-Season Trial Template A (Sample)",
+          title: "MD-5 Technical & Possession Progression",
           duration: "75 mins",
-          objective: "Assess technical execution under pressure, work rate, and communication.",
-          drills: "Warm-up Rondo (15') • Possession Game (20') • Small-Sided Games (30') • Cool Down (10')",
+          objective: "Reinforce scanning, body shape, and quick ball circulation under pressure.",
+          drills: "Warm-up Rondo (15') • Positional Possession (20') • Transition Game (30') • Cool Down (10')",
           link: "https://www.sportssessionplanner.com/"
         },
         {
           id: "s2",
-          title: "Pre-Season Trial Template B (Sample)",
+          title: "MD-3 Match Preparation & Set Pieces",
           duration: "80 mins",
-          objective: "Evaluate decision-making in transition and general 4-3-3 shape awareness.",
-          drills: "Dynamic Activation (15') • Transition Waves (25') • 11v11 Scenario Play (30') • Stretch (10')",
+          objective: "Rehearse in/out-of-possession shape and Sunday's attacking/defending restarts.",
+          drills: "Dynamic Activation (15') • 11v11 Tactical Phase (35') • Corners & Free Kicks (20') • Stretch (10')",
           link: "https://www.sportssessionplanner.com/"
         }
       ],
       squad: [
-        { id: "sq1", name: "Trialist / Player 01", pos: "GK", status: "Available" },
-        { id: "sq2", name: "Trialist / Player 02", pos: "DEF", status: "Available" },
-        { id: "sq3", name: "Trialist / Player 03", pos: "DEF", status: "Available" },
-        { id: "sq4", name: "Trialist / Player 04", pos: "MID", status: "Modified" },
-        { id: "sq5", name: "Trialist / Player 05", pos: "MID", status: "Available" },
-        { id: "sq6", name: "Trialist / Player 06", pos: "FWD", status: "Available" }
+        { id: "sq1", name: "Alex Morgan", pos: "GK", status: "Available" },
+        { id: "sq2", name: "Brooke Taylor", pos: "DEF", status: "Available" },
+        { id: "sq3", name: "Chloe Bennett", pos: "DEF", status: "Available" },
+        { id: "sq4", name: "Ella Jenkins", pos: "MID", status: "Modified" },
+        { id: "sq5", name: "Grace Wilson", pos: "MID", status: "Available" },
+        { id: "sq6", name: "Hannah Reid", pos: "FWD", status: "Available" }
       ],
       roster: [
-        "Trialist / Player 01",
-        "Trialist / Player 02",
-        "Trialist / Player 03",
-        "Trialist / Player 04",
-        "Trialist / Player 05",
-        "Trialist / Player 06"
+        "Alex Morgan",
+        "Brooke Taylor",
+        "Chloe Bennett",
+        "Ella Jenkins",
+        "Grace Wilson",
+        "Hannah Reid"
       ],
       attendanceSessions: [
         {
           id: "att1",
-          mesocycle: "Mesocycle 1 • Pre-Season",
-          title: "Fitness & Small-Sided Games",
-          date: "2027-02-02",
+          mesocycle: "Mesocycle 1 • Rounds 1–4",
+          title: "Tuesday Training (MD-5)",
+          date: "2027-04-06",
           time: "6:30–8:00 PM",
           location: "Ilam Fields (Turf)",
-          notes: "Maroon/Black training kit.",
+          notes: "Bring boots & water.",
           records: {
-            "Trialist / Player 01": { status: "Attending", note: "Good to go!" },
-            "Trialist / Player 04": { status: "Maybe", note: "Checking calf with physio." }
+            "Alex Morgan": { status: "Attending", note: "" },
+            "Ella Jenkins": { status: "Maybe", note: "Checking ankle with physio." }
           }
         },
         {
           id: "att2",
-          mesocycle: "Mesocycle 1 • Pre-Season",
-          title: "Conditioning & 11v11 Scenarios",
-          date: "2027-02-04",
+          mesocycle: "Mesocycle 1 • Rounds 1–4",
+          title: "Thursday Training (MD-3)",
+          date: "2027-04-08",
           time: "6:30–8:00 PM",
           location: "Ilam Fields (Field 2)",
-          notes: "Check in on arrival.",
+          notes: "Tactical & set pieces.",
           records: {
-            "Trialist / Player 02": { status: "Attending", note: "" },
-            "Trialist / Player 06": { status: "Not Attending", note: "Late uni lab clash." }
+            "Brooke Taylor": { status: "Attending", note: "" },
+            "Hannah Reid": { status: "Not Attending", note: "Uni lab clash." }
           }
         },
         {
           id: "att3",
-          mesocycle: "Mesocycle 1 • Pre-Season",
-          title: "Pre-Season Friendly #1",
-          date: "2027-02-07",
+          mesocycle: "Mesocycle 1 • Rounds 1–4",
+          title: "Round 4 vs Coastal Spirit",
+          date: "2027-04-11",
           time: "1:00 PM KO",
           location: "Ilam Fields (Field 1)",
-          notes: "Arrive 12:15 PM.",
+          notes: "Arrive 12:00 PM.",
           records: {}
         },
         {
           id: "att4",
-          mesocycle: "Mesocycle 2 • Competition Prep",
-          title: "Tactical Shape & Set Pieces",
-          date: "2027-02-16",
+          mesocycle: "Mesocycle 2 • Rounds 5–8",
+          title: "Tuesday Training (MD-5)",
+          date: "2027-04-13",
           time: "6:30–8:00 PM",
-          location: "Ilam Fields (Field 2)",
+          location: "Ilam Fields (Turf)",
           notes: "",
           records: {}
         },
         {
           id: "att5",
-          mesocycle: "Mesocycle 2 • Competition Prep",
-          title: "WSIL Round 1 (TBC)",
-          date: "2027-02-21",
-          time: "TBC",
-          location: "Ilam Fields",
-          notes: "Season opener.",
+          mesocycle: "Mesocycle 2 • Rounds 5–8",
+          title: "Round 5 vs Dunedin City Royals",
+          date: "2027-04-18",
+          time: "1:00 PM KO",
+          location: "Ilam Fields (Field 1)",
+          notes: "Away kit TBC.",
           records: {}
         }
       ],
-      coachNotes: "Pre-Season Trial Edition active: Competitive tactical IP, set-piece routines, and scouting reports are hidden until the 2027 final squad is confirmed. Collect player & coach UX feedback!"
+      scoutingReports: [
+        {
+          id: "sc1",
+          opponent: "Coastal Spirit",
+          round: "Round 4",
+          formation: "4-3-3",
+          strengths: "Quick wingers in transition and aggressive pressing on short goal kicks.",
+          weaknesses: "Space opens up behind their fullbacks when they push high.",
+          keyNotes: "Protect the central channel early and look to play into wide channels on the regain."
+        }
+      ],
+      coachNotes: "Round 4 focus: Maintain defensive compactness in the middle third and be decisive with our final-third entries. Double-check attendance by Wednesday 5:00 PM so we can lock in Sunday's matchday squad."
     };
 
-    // Generic Sample 4-3-3 Tactical Board Positions (No proprietary 3-2-4-1 / inverted LB IP)
+    // Generic Sample 4-3-3 Tactical Board Positions
     const TACTICAL_POSITIONS = [
       {
         id: "gk", label: "GK", number: "1",
@@ -580,8 +602,8 @@
       { id: "coach-home", label: "Coach Dashboard", shortLabel: "Focus", icon: "layout-dashboard" },
       { id: "coach-attendance", label: "Attendance", shortLabel: "Attend", icon: "clipboard-check" },
       { id: "coach-sessions", label: "Session Library", shortLabel: "Sessions", icon: "clipboard-list" },
-      { id: "coach-scouting", label: "Scouting (Locked)", shortLabel: "Scout", icon: "shield-alert" },
-      { id: "coach-squad", label: "Trial Tracker", shortLabel: "Squad", icon: "users" },
+      { id: "coach-scouting", label: "Scouting", shortLabel: "Scout", icon: "eye" },
+      { id: "coach-squad", label: "Squad Tracker", shortLabel: "Squad", icon: "users" },
       { id: "coach-links", label: "Link Manager", shortLabel: "Links", icon: "link" }
     ];
 
@@ -609,7 +631,7 @@
     function resetDemoData() {
       state = JSON.parse(JSON.stringify(DEFAULT_STATE));
       saveState();
-      showToast("Pre-Season Trial defaults restored.", "success");
+      showToast("Season defaults restored.", "success");
       render();
     }
 
@@ -653,7 +675,7 @@
       if (PLAYER_PASSCODES.includes(val)) {
         playerGatePassed = true;
         checkPlayerGate();
-        showToast("Welcome to the Pre-Season Trial Hub!", "success");
+        showToast("Welcome to the UCAFC Competitive Squad Hub!", "success");
       } else {
         document.getElementById("player-gate-error").classList.remove("hidden");
       }
@@ -816,33 +838,72 @@
     // =========================================================================
     function viewPlayerHome() {
       const f = state.weeklyFocus;
+      const firstXI = f.firstXI || {
+        squadName: "First XI",
+        competition: "Women's Canterbury Premiership",
+        opponent: f.opponent || "Round 4 vs Coastal Spirit",
+        dateTime: f.dateTime || "Sunday • 1:00 PM KO",
+        venue: f.venue || "Ilam Fields (Field 1)",
+        cue: f.cue || ""
+      };
+      const secondXI = f.secondXI || {
+        squadName: "Second XI",
+        competition: "Women's Canterbury Championship",
+        opponent: "Round 4 vs Cashmere Technical Reserves",
+        dateTime: "Sunday • 11:00 AM KO",
+        venue: "Ilam Fields (Field 2)",
+        cue: "Play forward early when the space is on, stay connected defensively, and compete for every second ball."
+      };
       const latestVideo = state.videos[0];
       return `
         <div class="space-y-6 animate-fade">
-          <!-- Weekly Focus Hero Banner -->
-          <section class="banner-gradient rounded-2xl p-5 sm:p-7 shadow-xl relative overflow-hidden">
-            <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-ucgold/10 blur-3xl pointer-events-none"></div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-ucgold/15 text-ucgold-light border border-ucgold/40 px-3 py-1 rounded-full">
-                <i data-lucide="sparkles" class="w-3 h-3"></i> Weekly Focus
-              </span>
-              <span class="text-xs font-medium text-zinc-300">${f.competition}</span>
-            </div>
-
-            <div class="grid md:grid-cols-5 gap-5 items-end">
-              <div class="md:col-span-3">
-                <div class="text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-1">UCAFC Women's Competitive Squad</div>
-                <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight">${f.opponent}</h1>
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 text-xs sm:text-sm text-zinc-200 font-medium">
-                  <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4 text-ucgold"></i> ${f.dateTime}</span>
-                  <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-ucgold"></i> ${f.venue}</span>
+          <!-- Dual Squad Weekly Focus Tiles -->
+          <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <!-- First XI: Women's Canterbury Premiership -->
+            <div class="banner-gradient rounded-2xl p-4 shadow-xl relative overflow-hidden flex flex-col gap-3">
+              <div class="absolute -right-10 -top-10 w-32 h-32 rounded-full bg-ucgold/10 blur-3xl pointer-events-none"></div>
+              <div class="space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-ucgold/15 text-ucgold-light border border-ucgold/40 px-2 py-0.5 rounded-full">
+                    <i data-lucide="sparkles" class="w-2.5 h-2.5"></i> First XI
+                  </span>
+                  <span class="text-[10px] font-medium text-zinc-300 truncate">${firstXI.competition}</span>
+                </div>
+                <h1 class="text-base sm:text-lg font-black text-white tracking-tight leading-snug">${firstXI.opponent}</h1>
+                <div class="flex flex-col gap-1 text-[11px] text-zinc-200 font-medium">
+                  <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-3 h-3 text-ucgold shrink-0"></i> ${firstXI.dateTime}</span>
+                  <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3 h-3 text-ucgold shrink-0"></i> ${firstXI.venue}</span>
                 </div>
               </div>
-              <div class="md:col-span-2 bg-obsidian-950/75 border border-ucgold/30 rounded-xl p-4">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-ucgold mb-1 flex items-center gap-1">
-                  <i data-lucide="target" class="w-3 h-3"></i> This Week's Focus
+              <div class="bg-obsidian-950/75 border border-ucgold/30 rounded-xl p-2.5">
+                <div class="text-[9px] font-bold uppercase tracking-wider text-ucgold mb-0.5 flex items-center gap-1">
+                  <i data-lucide="target" class="w-2.5 h-2.5"></i> Focus
                 </div>
-                <p class="text-xs sm:text-sm text-zinc-100 leading-relaxed font-medium">"${f.cue}"</p>
+                <p class="text-[11px] text-zinc-100 leading-snug font-medium line-clamp-3">"${firstXI.cue}"</p>
+              </div>
+            </div>
+
+            <!-- Second XI: Women's Canterbury Championship -->
+            <div class="banner-gradient rounded-2xl p-4 shadow-xl relative overflow-hidden flex flex-col gap-3">
+              <div class="absolute -right-10 -top-10 w-32 h-32 rounded-full bg-ucmaroon-light/20 blur-3xl pointer-events-none"></div>
+              <div class="space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-ucmaroon/60 text-white border border-ucgold/40 px-2 py-0.5 rounded-full">
+                    <i data-lucide="sparkles" class="w-2.5 h-2.5 text-ucgold"></i> Second XI
+                  </span>
+                  <span class="text-[10px] font-medium text-zinc-300 truncate">${secondXI.competition}</span>
+                </div>
+                <h1 class="text-base sm:text-lg font-black text-white tracking-tight leading-snug">${secondXI.opponent}</h1>
+                <div class="flex flex-col gap-1 text-[11px] text-zinc-200 font-medium">
+                  <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-3 h-3 text-ucgold shrink-0"></i> ${secondXI.dateTime}</span>
+                  <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3 h-3 text-ucgold shrink-0"></i> ${secondXI.venue}</span>
+                </div>
+              </div>
+              <div class="bg-obsidian-950/75 border border-ucgold/30 rounded-xl p-2.5">
+                <div class="text-[9px] font-bold uppercase tracking-wider text-ucgold mb-0.5 flex items-center gap-1">
+                  <i data-lucide="target" class="w-2.5 h-2.5"></i> Focus
+                </div>
+                <p class="text-[11px] text-zinc-100 leading-snug font-medium line-clamp-3">"${secondXI.cue}"</p>
               </div>
             </div>
           </section>
@@ -1420,7 +1481,7 @@
         <div class="space-y-5 animate-fade">
           <div>
             <h1 class="text-2xl font-black text-white">Training Schedule</h1>
-            <p class="text-xs sm:text-sm text-zinc-400">Weekly pre-season schedule and venue notes at Ilam Fields.</p>
+            <p class="text-xs sm:text-sm text-zinc-400">Weekly training rhythm and matchday details at Ilam Fields.</p>
           </div>
           <div class="grid md:grid-cols-3 gap-4">
             ${state.training.map(t => `
@@ -1523,42 +1584,96 @@
 
     function viewCoachHome() {
       const f = state.weeklyFocus;
+      const firstXI = f.firstXI || {
+        competition: "Women's Canterbury Premiership",
+        opponent: f.opponent || "",
+        dateTime: f.dateTime || "",
+        venue: f.venue || "",
+        cue: f.cue || ""
+      };
+      const secondXI = f.secondXI || {
+        competition: "Women's Canterbury Championship",
+        opponent: "",
+        dateTime: "",
+        venue: "",
+        cue: ""
+      };
       return `
         <div class="space-y-6 animate-fade">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h1 class="text-2xl font-black text-white">Coaching Dashboard</h1>
-              <p class="text-xs sm:text-sm text-zinc-400">Update the Weekly Focus banner and staff notes.</p>
+              <p class="text-xs sm:text-sm text-zinc-400">Update the Weekly Focus banners for both the First XI and Second XI.</p>
             </div>
             <button onclick="resetDemoData()" class="text-xs font-semibold px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-zinc-300 border border-zinc-700 transition self-start sm:self-auto">
               Reset Defaults
             </button>
           </div>
 
-          <form onsubmit="saveWeeklyFocus(event)" class="card-surface rounded-2xl p-5 space-y-4">
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
-              <i data-lucide="sparkles" class="w-4 h-4 text-ucgold"></i> Edit Weekly Focus Banner
-            </h2>
-            <div class="grid sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-zinc-300 mb-1">Opponent / Event</label>
-                <input id="wf-opp" required value="${f.opponent}" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
+          <form onsubmit="saveWeeklyFocus(event)" class="space-y-4">
+            <div class="grid lg:grid-cols-2 gap-4">
+              <!-- First XI Editor -->
+              <div class="card-surface rounded-2xl p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-ucgold"></i> First XI Focus
+                  </h2>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-ucgold">Premiership</span>
+                </div>
+                <div class="space-y-2.5">
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Opponent / Event</label>
+                    <input id="wf1-opp" required value="${firstXI.opponent}" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
+                  </div>
+                  <div class="grid sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-xs font-semibold text-zinc-300 mb-1">Date & Time</label>
+                      <input id="wf1-dt" required value="${firstXI.dateTime}" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-zinc-300 mb-1">Venue</label>
+                      <input id="wf1-venue" required value="${firstXI.venue}" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Weekly Tactical Cue</label>
+                    <textarea id="wf1-cue" rows="2" required class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none">${firstXI.cue}</textarea>
+                  </div>
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-zinc-300 mb-1">Date & Time</label>
-                <input id="wf-dt" required value="${f.dateTime}" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold text-zinc-300 mb-1">Venue</label>
-                <input id="wf-venue" required value="${f.venue}" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold text-zinc-300 mb-1">Weekly Tactical / Trial Cue</label>
-                <textarea id="wf-cue" rows="2" required class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none">${f.cue}</textarea>
+
+              <!-- Second XI Editor -->
+              <div class="card-surface rounded-2xl p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-ucgold"></i> Second XI Focus
+                  </h2>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Championship</span>
+                </div>
+                <div class="space-y-2.5">
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Opponent / Event</label>
+                    <input id="wf2-opp" required value="${secondXI.opponent}" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
+                  </div>
+                  <div class="grid sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-xs font-semibold text-zinc-300 mb-1">Date & Time</label>
+                      <input id="wf2-dt" required value="${secondXI.dateTime}" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-zinc-300 mb-1">Venue</label>
+                      <input id="wf2-venue" required value="${secondXI.venue}" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Weekly Tactical Cue</label>
+                    <textarea id="wf2-cue" rows="2" required class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none">${secondXI.cue}</textarea>
+                  </div>
+                </div>
               </div>
             </div>
             <button type="submit" class="bg-ucgold hover:bg-ucgold-light text-obsidian-950 font-bold py-2.5 px-5 rounded-xl text-sm transition shadow">
-              Save Focus Banner
+              Save Both Focus Banners
             </button>
           </form>
 
@@ -1574,12 +1689,26 @@
 
     function saveWeeklyFocus(e) {
       e.preventDefault();
-      state.weeklyFocus.opponent = document.getElementById("wf-opp").value.trim();
-      state.weeklyFocus.dateTime = document.getElementById("wf-dt").value.trim();
-      state.weeklyFocus.venue = document.getElementById("wf-venue").value.trim();
-      state.weeklyFocus.cue = document.getElementById("wf-cue").value.trim();
+      state.weeklyFocus = {
+        firstXI: {
+          squadName: "First XI",
+          competition: "Women's Canterbury Premiership",
+          opponent: document.getElementById("wf1-opp").value.trim(),
+          dateTime: document.getElementById("wf1-dt").value.trim(),
+          venue: document.getElementById("wf1-venue").value.trim(),
+          cue: document.getElementById("wf1-cue").value.trim()
+        },
+        secondXI: {
+          squadName: "Second XI",
+          competition: "Women's Canterbury Championship",
+          opponent: document.getElementById("wf2-opp").value.trim(),
+          dateTime: document.getElementById("wf2-dt").value.trim(),
+          venue: document.getElementById("wf2-venue").value.trim(),
+          cue: document.getElementById("wf2-cue").value.trim()
+        }
+      };
       saveState();
-      showToast("Weekly Focus Banner updated!", "success");
+      showToast("First XI & Second XI focus banners updated!", "success");
       render();
     }
 
@@ -1588,7 +1717,7 @@
         <div class="space-y-5 animate-fade">
           <div>
             <h1 class="text-2xl font-black text-white">Session Library</h1>
-            <p class="text-xs sm:text-sm text-zinc-400">Sample pre-season session plans (Sports Session Planner).</p>
+            <p class="text-xs sm:text-sm text-zinc-400">Weekly session plans linked to Sports Session Planner.</p>
           </div>
           <div class="grid md:grid-cols-2 gap-4">
             ${state.sessions.map(s => `
@@ -1613,20 +1742,37 @@
     }
 
     function viewCoachScouting() {
+      const reports = state.scoutingReports || [];
       return `
         <div class="space-y-5 animate-fade">
           <div>
             <h1 class="text-2xl font-black text-white">Opposition Scouting</h1>
-            <p class="text-xs sm:text-sm text-zinc-400">Matchday analysis and opposition reports.</p>
+            <p class="text-xs sm:text-sm text-zinc-400">Matchday analysis, formations, and key opposition reports.</p>
           </div>
-          <div class="card-surface rounded-2xl p-8 text-center space-y-3 border-amber-500/30">
-            <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-300">
-              <i data-lucide="shield-alert" class="w-6 h-6"></i>
-            </div>
-            <h2 class="text-lg font-black text-white">Redacted for Pre-Season Trials</h2>
-            <p class="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto">
-              Opposition scouting notes and league tactical analysis are hidden in this trial edition.
-            </p>
+          <div class="grid md:grid-cols-2 gap-4">
+            ${reports.map(r => `
+              <div class="card-surface rounded-2xl p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-ucmaroon/35 text-ucgold-light border border-ucgold/30">${r.round}</span>
+                  <span class="text-xs font-bold text-zinc-400">Expected: ${r.formation}</span>
+                </div>
+                <h2 class="text-lg font-black text-white">vs ${r.opponent}</h2>
+                <div class="space-y-2 text-xs">
+                  <div class="p-3 rounded-xl bg-obsidian-900 border border-zinc-800">
+                    <div class="text-[10px] font-bold uppercase text-rose-400 mb-0.5">Strengths</div>
+                    <p class="text-zinc-200">${r.strengths}</p>
+                  </div>
+                  <div class="p-3 rounded-xl bg-obsidian-900 border border-zinc-800">
+                    <div class="text-[10px] font-bold uppercase text-emerald-400 mb-0.5">Opportunities to Exploit</div>
+                    <p class="text-zinc-200">${r.weaknesses}</p>
+                  </div>
+                  <div class="p-3 rounded-xl bg-obsidian-900 border border-zinc-800">
+                    <div class="text-[10px] font-bold uppercase text-ucgold mb-0.5">Game Plan Note</div>
+                    <p class="text-zinc-200">${r.keyNotes}</p>
+                  </div>
+                </div>
+              </div>
+            `).join("")}
           </div>
         </div>
       `;
@@ -1636,8 +1782,8 @@
       return `
         <div class="space-y-5 animate-fade">
           <div>
-            <h1 class="text-2xl font-black text-white">Trialist / Squad Tracker</h1>
-            <p class="text-xs sm:text-sm text-zinc-400">Sample availability overview for pre-season trials.</p>
+            <h1 class="text-2xl font-black text-white">Squad Tracker</h1>
+            <p class="text-xs sm:text-sm text-zinc-400">Current player availability overview for the season.</p>
           </div>
           <div class="card-surface rounded-2xl overflow-hidden">
             <div class="overflow-x-auto">
@@ -1675,14 +1821,14 @@
         <div class="space-y-5 animate-fade">
           <div>
             <h1 class="text-2xl font-black text-white">Link Manager</h1>
-            <p class="text-xs sm:text-sm text-zinc-400">Add sample VEO / Hudl video links to the hub.</p>
+            <p class="text-xs sm:text-sm text-zinc-400">Add VEO / Hudl video links to the Video Hub.</p>
           </div>
           <form onsubmit="addVideoLink(event)" class="card-surface rounded-2xl p-5 space-y-4">
-            <h2 class="text-base font-bold text-white">Add Sample Video Link</h2>
+            <h2 class="text-base font-bold text-white">Add Video Link</h2>
             <div class="grid sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-zinc-300 mb-1">Title</label>
-                <input id="nv-title" required placeholder="e.g. Pre-Season Friendly Replay" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
+                <input id="nv-title" required placeholder="e.g. Round 4 Full Match Replay" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-zinc-300 mb-1">Category</label>
@@ -1694,7 +1840,7 @@
               </div>
               <div>
                 <label class="block text-xs font-semibold text-zinc-300 mb-1">Opponent / Label</label>
-                <input id="nv-opp" required placeholder="e.g. Preview Placeholder" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
+                <input id="nv-opp" required placeholder="e.g. Coastal Spirit" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-zinc-300 mb-1">URL</label>
@@ -1717,11 +1863,11 @@
         category: document.getElementById("nv-cat").value,
         opponent: document.getElementById("nv-opp").value.trim(),
         url: document.getElementById("nv-url").value.trim(),
-        date: "Pre-Season"
+        date: "2027 Season"
       };
       state.videos.unshift(newClip);
       saveState();
-      showToast("Sample video link added!", "success");
+      showToast("Video link added!", "success");
       e.target.reset();
     }
 
