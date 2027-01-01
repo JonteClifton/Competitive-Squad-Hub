@@ -456,32 +456,47 @@
           date: "2027-04-13",
           time: "6:30–8:00 PM",
           location: "Ilam Fields (Turf)",
-          notes: "",
-          records: {}
-        },
-        {
-          id: "att5",
-          mesocycle: "Mesocycle 2 • Rounds 5–8",
-          title: "Round 5 vs Dunedin City Royals",
-          date: "2027-04-18",
-          time: "1:00 PM KO",
-          location: "Ilam Fields (Field 1)",
-          notes: "Away kit TBC.",
+          notes: "Recovery & ball circulation.",
           records: {}
         }
       ],
       scoutingReports: [
         {
           id: "sc1",
-          opponent: "Coastal Spirit",
           round: "Round 4",
+          opponent: "Coastal Spirit",
           formation: "4-3-3",
-          strengths: "Quick wingers in transition and aggressive pressing on short goal kicks.",
-          weaknesses: "Space opens up behind their fullbacks when they push high.",
-          keyNotes: "Protect the central channel early and look to play into wide channels on the regain."
+          strengths: "Quick transitions through wide channels and aggressive front-post corner runs.",
+          weaknesses: "Space opens behind fullbacks when they push high in build-up.",
+          keyNotes: "Stay compact centrally and look to switch play early to exploit weak-side space."
         }
       ],
-      coachNotes: "Round 4 focus: Maintain defensive compactness in the middle third and be decisive with our final-third entries. Double-check attendance by Wednesday 5:00 PM so we can lock in Sunday's matchday squad."
+      coachNotes: "Round 4 focus: Maintain defensive compactness in the middle third and be decisive with our final-third entries. Double-check attendance by Wednesday 5:00 PM so we can lock in Sunday's matchday squad.",
+      teamSelection: {
+        formation: "4-3-3",
+        lineup: {
+          "GK": "",
+          "LB": "",
+          "LCB": "",
+          "RCB": "",
+          "RB": "",
+          "LCM": "",
+          "CM": "",
+          "RCM": "",
+          "LW": "",
+          "ST": "",
+          "RW": ""
+        },
+        bench: [],
+        staff: {
+          "Head Coach": "",
+          "Assistant Coach": "",
+          "Manager": "",
+          "GK Coach": "",
+          "S&C": "",
+          "Physio": ""
+        }
+      }
     };
 
     // Generic Sample 4-3-3 Tactical Board Positions
@@ -601,6 +616,7 @@
     const COACH_NAV = [
       { id: "coach-home", label: "Coach Dashboard", shortLabel: "Focus", icon: "layout-dashboard" },
       { id: "coach-attendance", label: "Attendance & Schedule", shortLabel: "Attend", icon: "clipboard-check" },
+      { id: "coach-selection", label: "Team Selection", shortLabel: "Lineup", icon: "shield" },
       { id: "coach-sessions", label: "Session PDFs", shortLabel: "PDFs", icon: "file-text" },
       { id: "coach-scouting", label: "Scouting", shortLabel: "Scout", icon: "eye" },
       { id: "coach-squad", label: "Squad Tracker", shortLabel: "Squad", icon: "users" },
@@ -824,6 +840,7 @@
         case "setpieces": root.innerHTML = viewSetPieces(); break;
         case "coach-home": root.innerHTML = viewCoachHome(); break;
         case "coach-attendance": root.innerHTML = viewCoachAttendance(); break;
+        case "coach-selection": root.innerHTML = viewCoachTeamSelection(); break;
         case "coach-sessions": root.innerHTML = viewCoachSessions(); break;
         case "coach-scouting": root.innerHTML = viewCoachScouting(); break;
         case "coach-squad": root.innerHTML = viewCoachSquad(); break;
@@ -1631,9 +1648,6 @@
               <h1 class="text-2xl font-black text-white">Coaching Dashboard</h1>
               <p class="text-xs sm:text-sm text-zinc-400">Update the Weekly Focus banners for both the First XI and Second XI.</p>
             </div>
-            <button onclick="resetDemoData()" class="text-xs font-semibold px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-zinc-300 border border-zinc-700 transition self-start sm:self-auto">
-              Reset Defaults
-            </button>
           </div>
 
           <form onsubmit="saveWeeklyFocus(event)" class="space-y-4">
@@ -1690,6 +1704,19 @@
                       <label class="block text-xs font-semibold text-zinc-300 mb-1">Venue</label>
                       <input id="wf2-venue" required value="${secondXI.venue}" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
                     </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Weekly Tactical Cue</label>
+                    <textarea id="wf2-cue" rows="2" required class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none">${secondXI.cue}</textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="bg-ucgold hover:bg-ucgold-light text-obsidian-950 font-bold py-2.5 px-5 rounded-xl text-sm transition shadow">
+              Save Both Focus Banners
+            </button>
+          </form>
+
           <form onsubmit="saveCoachNotes(event)" class="card-surface rounded-2xl p-5 space-y-3">
             <div class="flex items-center justify-between">
               <h2 class="text-base font-bold text-white flex items-center gap-2">
@@ -1877,37 +1904,365 @@
     }
 
     function viewCoachSquad() {
+      const statuses = ["Available", "Modified", "Injured", "Unavailable"];
+      const positions = ["GK", "DEF", "MID", "FWD"];
       return `
         <div class="space-y-5 animate-fade">
           <div>
             <h1 class="text-2xl font-black text-white">Squad Tracker</h1>
-            <p class="text-xs sm:text-sm text-zinc-400">Current player availability overview for the season.</p>
+            <p class="text-xs sm:text-sm text-zinc-400">Add, edit, or remove players and update their availability live.</p>
           </div>
+
+          <!-- Add Player Form -->
+          <form onsubmit="addSquadPlayer(event)" class="card-surface rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+            <div class="flex-1">
+              <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Player Name</label>
+              <input id="sq-new-name" required placeholder="e.g. Jordan Smith" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-xs text-white outline-none"/>
+            </div>
+            <div class="sm:w-32">
+              <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Position</label>
+              <select id="sq-new-pos" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-xs text-white outline-none">
+                ${positions.map(pos => `<option value="${pos}">${pos}</option>`).join("")}
+              </select>
+            </div>
+            <div class="sm:w-36">
+              <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Status</label>
+              <select id="sq-new-status" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-xs text-white outline-none">
+                ${statuses.map(st => `<option value="${st}">${st}</option>`).join("")}
+              </select>
+            </div>
+            <button type="submit" class="bg-ucgold hover:bg-ucgold-light text-obsidian-950 font-bold py-2 px-4 rounded-xl text-xs transition shrink-0">
+              + Add Player
+            </button>
+          </form>
+
           <div class="card-surface rounded-2xl overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead>
                   <tr class="text-zinc-500 uppercase border-b border-zinc-800 bg-obsidian-900/60">
                     <th class="py-3 px-4 font-semibold">Player</th>
-                    <th class="py-3 px-4 font-semibold">Position</th>
-                    <th class="py-3 px-4 font-semibold">Status</th>
+                    <th class="py-3 px-3 font-semibold w-28">Position</th>
+                    <th class="py-3 px-3 font-semibold w-40">Status</th>
+                    <th class="py-3 px-4 text-right font-semibold w-20">Remove</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-zinc-800/70">
                   ${state.squad.map(p => {
-                    const cls = p.status === "Available"
-                      ? "text-emerald-400 bg-emerald-500/15 border-emerald-500/30"
-                      : "text-amber-400 bg-amber-500/15 border-amber-500/30";
+                    const statusStyle = p.status === "Available"
+                      ? "border-emerald-500/50 text-emerald-300 bg-emerald-500/10"
+                      : p.status === "Modified"
+                        ? "border-amber-500/50 text-amber-300 bg-amber-500/10"
+                        : "border-rose-500/50 text-rose-300 bg-rose-500/10";
                     return `
-                      <tr>
-                        <td class="py-3 px-4 font-bold text-white">${p.name}</td>
-                        <td class="py-3 px-4 text-zinc-300">${p.pos}</td>
-                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${cls}">${p.status}</span></td>
+                      <tr class="hover:bg-obsidian-800/40 transition">
+                        <td class="py-2.5 px-4">
+                          <input type="text" value="${(p.name || "").replace(/"/g, '&quot;')}"
+                            onchange="updateSquadPlayer('${p.id}', 'name', this.value)"
+                            class="w-full bg-obsidian-950/70 border border-zinc-800 focus:border-ucgold rounded-lg px-2.5 py-1.5 text-xs font-bold text-white outline-none"/>
+                        </td>
+                        <td class="py-2.5 px-3">
+                          <select onchange="updateSquadPlayer('${p.id}', 'pos', this.value)"
+                            class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2 py-1.5 text-xs font-semibold text-zinc-200 outline-none">
+                            ${positions.map(pos => `<option value="${pos}" ${p.pos === pos ? 'selected' : ''}>${pos}</option>`).join("")}
+                          </select>
+                        </td>
+                        <td class="py-2.5 px-3">
+                          <select onchange="updateSquadPlayer('${p.id}', 'status', this.value)"
+                            class="w-full rounded-lg border px-2 py-1.5 text-xs font-bold outline-none transition ${statusStyle}">
+                            ${statuses.map(st => `<option value="${st}" ${p.status === st ? 'selected' : ''}>${st}</option>`).join("")}
+                          </select>
+                        </td>
+                        <td class="py-2.5 px-4 text-right">
+                          <button onclick="deleteSquadPlayer('${p.id}')" class="text-xs font-semibold text-zinc-500 hover:text-red-400">Delete</button>
+                        </td>
                       </tr>
                     `;
                   }).join("")}
                 </tbody>
               </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addSquadPlayer(e) {
+      e.preventDefault();
+      const name = document.getElementById("sq-new-name").value.trim();
+      if (!name) return;
+      state.squad.push({
+        id: "sq" + Date.now(),
+        name,
+        pos: document.getElementById("sq-new-pos").value,
+        status: document.getElementById("sq-new-status").value
+      });
+      if (!Array.isArray(state.roster)) state.roster = [];
+      if (!state.roster.includes(name)) {
+        state.roster.push(name);
+        state.roster.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+      }
+      saveState();
+      showToast(`${name} added to squad.`, "success");
+      render();
+    }
+
+    function updateSquadPlayer(id, field, value) {
+      const p = state.squad.find(x => x.id === id);
+      if (!p) return;
+      p[field] = value;
+      saveState();
+      showToast(`Updated ${p.name}.`, "success");
+      if (field === "status") render();
+    }
+
+    function deleteSquadPlayer(id) {
+      state.squad = state.squad.filter(x => x.id !== id);
+      saveState();
+      showToast("Player removed from tracker.", "info");
+      render();
+    }
+
+    // =========================================================================
+    // TEAM SELECTION (CUSTOM FORMATION, PLAYER POOL, BENCH & STAFF)
+    // =========================================================================
+    function ensureTeamSelection() {
+      if (!state.teamSelection) {
+        state.teamSelection = {
+          formation: "4-3-3",
+          lineup: {},
+          bench: [],
+          staff: {
+            "Head Coach": "",
+            "Assistant Coach": "",
+            "Manager": "",
+            "GK Coach": "",
+            "S&C": "",
+            "Physio": ""
+          }
+        };
+      }
+      if (!state.teamSelection.lineup) state.teamSelection.lineup = {};
+      if (!Array.isArray(state.teamSelection.bench)) state.teamSelection.bench = [];
+      if (!state.teamSelection.staff) {
+        state.teamSelection.staff = {
+          "Head Coach": "",
+          "Assistant Coach": "",
+          "Manager": "",
+          "GK Coach": "",
+          "S&C": "",
+          "Physio": ""
+        };
+      }
+      return state.teamSelection;
+    }
+
+    function getFormationSlots(formationStr) {
+      const parts = (formationStr || "4-3-3")
+        .split(/[-,\s]+/)
+        .map(n => parseInt(n, 10))
+        .filter(n => !isNaN(n) && n > 0);
+      const slots = ["GK"];
+      if (!parts.length) return ["GK", "LB", "LCB", "RCB", "RB", "LCM", "CM", "RCM", "LW", "ST", "RW"];
+
+      parts.forEach((count, idx) => {
+        if (idx === 0) {
+          for (let i = 1; i <= count; i++) slots.push(`DEF ${i}`);
+        } else if (idx === parts.length - 1) {
+          for (let i = 1; i <= count; i++) slots.push(`FWD ${i}`);
+        } else {
+          const lineLabel = parts.length > 3 && idx === 1 ? "DM" : parts.length > 3 && idx === 2 ? "AM" : "MID";
+          for (let i = 1; i <= count; i++) slots.push(`${lineLabel} ${i}`);
+        }
+      });
+      return slots;
+    }
+
+    function applyFormation(formationStr) {
+      const ts = ensureTeamSelection();
+      ts.formation = (formationStr || "4-3-3").trim();
+      const slots = getFormationSlots(ts.formation);
+      const nextLineup = {};
+      slots.forEach(s => { nextLineup[s] = ts.lineup[s] || ""; });
+      ts.lineup = nextLineup;
+      saveState();
+      showToast(`Formation set to ${ts.formation}.`, "success");
+      render();
+    }
+
+    function assignLineupPlayer(slot, playerName) {
+      const ts = ensureTeamSelection();
+      ts.lineup[slot] = playerName;
+      if (playerName) {
+        ts.bench = ts.bench.filter(n => n !== playerName);
+      }
+      saveState();
+      render();
+    }
+
+    function removeLineupPlayer(slot) {
+      const ts = ensureTeamSelection();
+      ts.lineup[slot] = "";
+      saveState();
+      render();
+    }
+
+    function addBenchPlayer(playerName) {
+      const ts = ensureTeamSelection();
+      if (!playerName || ts.bench.includes(playerName)) return;
+      ts.bench.push(playerName);
+      saveState();
+      render();
+    }
+
+    function removeBenchPlayer(playerName) {
+      const ts = ensureTeamSelection();
+      ts.bench = ts.bench.filter(n => n !== playerName);
+      saveState();
+      render();
+    }
+
+    function updateStaffSelection(role, value) {
+      const ts = ensureTeamSelection();
+      ts.staff[role] = value;
+      saveState();
+      showToast(`${role} updated.`, "success");
+    }
+
+    function viewCoachTeamSelection() {
+      const ts = ensureTeamSelection();
+      const slots = getFormationSlots(ts.formation);
+      const allPlayers = getSortedRoster();
+      const assignedLineup = Object.values(ts.lineup || {}).filter(Boolean);
+      const assignedAll = new Set([...assignedLineup, ...(ts.bench || [])]);
+      const availablePool = allPlayers.filter(n => !assignedAll.has(n));
+      const presets = ["4-3-3", "4-4-2", "4-2-3-1", "3-5-2", "3-4-3"];
+      const staffRoles = ["Head Coach", "Assistant Coach", "Manager", "GK Coach", "S&C", "Physio"];
+
+      return `
+        <div class="space-y-6 animate-fade">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-black text-white">Team Selection</h1>
+              <p class="text-xs sm:text-sm text-zinc-400">Set any formation, assign players from the pool, manage the bench, and list matchday staff.</p>
+            </div>
+          </div>
+
+          <!-- Formation Picker -->
+          <div class="card-surface rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-ucgold mr-1">Formation:</span>
+              <input id="ts-formation-input" type="text" value="${ts.formation}"
+                placeholder="e.g. 4-3-3"
+                class="w-28 bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-1.5 text-sm font-black text-white outline-none text-center"/>
+              <button onclick="applyFormation(document.getElementById('ts-formation-input').value)"
+                class="bg-ucmaroon hover:bg-ucmaroon-light text-white text-xs font-bold px-3.5 py-2 rounded-xl border border-ucgold/30 transition">
+                Apply
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${presets.map(pre => `
+                <button onclick="applyFormation('${pre}')"
+                  class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${
+                    ts.formation === pre
+                      ? 'bg-ucgold text-obsidian-950 border-ucgold'
+                      : 'bg-obsidian-900 text-zinc-400 border-zinc-800 hover:text-white'
+                  }">${pre}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-3 gap-5 items-start">
+            <!-- Starting XI Slots -->
+            <div class="lg:col-span-2 card-surface rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                  <i data-lucide="shield" class="w-4 h-4 text-ucgold"></i> Starting Lineup (${slots.length} Slots)
+                </h2>
+                <span class="text-[11px] text-zinc-400">${assignedLineup.length} selected</span>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-3">
+                ${slots.map(slot => {
+                  const chosen = ts.lineup[slot] || "";
+                  return `
+                    <div class="p-3 rounded-xl bg-obsidian-900 border ${chosen ? 'border-ucgold/40' : 'border-zinc-800'} flex items-center justify-between gap-2">
+                      <span class="text-xs font-black text-ucgold w-14 shrink-0">${slot}</span>
+                      ${chosen ? `
+                        <span class="text-xs font-bold text-white truncate flex-1">${chosen}</span>
+                        <button onclick="removeLineupPlayer('${slot}')" class="text-[11px] font-semibold text-zinc-500 hover:text-rose-400 shrink-0">Remove</button>
+                      ` : `
+                        <select onchange="assignLineupPlayer('${slot}', this.value)"
+                          class="flex-1 bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2 py-1.5 text-xs text-zinc-300 outline-none">
+                          <option value="">Select player...</option>
+                          ${availablePool.map(p => `<option value="${p.replace(/"/g, '&quot;')}">${p}</option>`).join("")}
+                        </select>
+                      `}
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <!-- Player Pool & Bench -->
+            <div class="space-y-4">
+              <div class="card-surface rounded-2xl p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-sm font-bold text-white">Available Pool (${availablePool.length})</h2>
+                </div>
+                ${availablePool.length ? `
+                  <div class="flex flex-wrap gap-1.5">
+                    ${availablePool.map(p => `
+                      <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold bg-obsidian-900 border border-zinc-700 text-zinc-200 px-2.5 py-1 rounded-lg">
+                        ${p}
+                      </span>
+                    `).join("")}
+                  </div>
+                ` : `
+                  <p class="text-xs text-zinc-500 italic">All squad players are currently assigned.</p>
+                `}
+              </div>
+
+              <div class="card-surface rounded-2xl p-5 space-y-3">
+                <h2 class="text-sm font-bold text-white flex items-center justify-between">
+                  <span>Bench (${ts.bench.length})</span>
+                </h2>
+                <div class="flex gap-2">
+                  <select id="ts-bench-select" class="flex-1 bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 outline-none">
+                    <option value="">Add to bench...</option>
+                    ${availablePool.map(p => `<option value="${p.replace(/"/g, '&quot;')}">${p}</option>`).join("")}
+                  </select>
+                  <button onclick="addBenchPlayer(document.getElementById('ts-bench-select').value)"
+                    class="bg-ucgold hover:bg-ucgold-light text-obsidian-950 font-bold text-xs px-3 py-1.5 rounded-lg transition">
+                    Add
+                  </button>
+                </div>
+                <div class="space-y-1.5">
+                  ${ts.bench.length ? ts.bench.map(p => `
+                    <div class="flex items-center justify-between bg-obsidian-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs">
+                      <span class="font-semibold text-white">${p}</span>
+                      <button onclick="removeBenchPlayer('${p.replace(/'/g, "\\'")}')" class="text-[11px] text-zinc-500 hover:text-rose-400 font-semibold">Remove</button>
+                    </div>
+                  `).join("") : `<p class="text-[11px] text-zinc-500 italic">No bench players added yet.</p>`}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Matchday Staff Selections -->
+          <div class="card-surface rounded-2xl p-5 space-y-4">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="briefcase" class="w-4 h-4 text-ucgold"></i> Staff Selections
+            </h2>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${staffRoles.map(role => `
+                <div>
+                  <label class="block text-[11px] font-semibold text-ucgold mb-1">${role}</label>
+                  <input type="text" value="${(ts.staff[role] || "").replace(/"/g, '&quot;')}"
+                    placeholder="Enter name..."
+                    onchange="updateStaffSelection('${role}', this.value)"
+                    class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-xs text-white outline-none"/>
+                </div>
+              `).join("")}
             </div>
           </div>
         </div>
