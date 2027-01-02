@@ -287,6 +287,8 @@
     let cloudDb = null;
     let isRemoteUpdate = false;
     let isSavingToCloud = false;
+    let hasShownSyncError = false;
+    let autoSaveTimer = null;
     try {
       if (window.firebase && firebaseConfig.databaseURL) {
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
@@ -382,7 +384,7 @@
       }
       if (cloudDb && !isRemoteUpdate) {
         isSavingToCloud = true;
-        cloudDb.ref("hubState").update(state).then(() => {
+        cloudDb.ref("hubState").set(state).then(() => {
           isSavingToCloud = false;
         }).catch(err => {
           isSavingToCloud = false;
@@ -393,7 +395,10 @@
     }
 
     function initCloudSync() {
-      if (!cloudDb) return;
+      if (!cloudDb) {
+        showToast("Cloud DB not loaded — check internet connection", "error");
+        return;
+      }
       const ref = cloudDb.ref("hubState");
       ref.on("value", (snapshot) => {
         const val = snapshot.val();
@@ -402,11 +407,8 @@
           ref.set(state).catch(err => console.error("Initial cloud seed failed:", err));
           return;
         }
-        // Don't overwrite local state mid-write or with an older snapshot
+        // Skip echo while this device is actively pushing its own write
         if (isSavingToCloud) return;
-        const remoteTs = val.lastUpdated || 0;
-        const localTs = state.lastUpdated || 0;
-        if (localTs && remoteTs < localTs) return;
 
         isRemoteUpdate = true;
         const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -420,7 +422,10 @@
         isRemoteUpdate = false;
       }, (err) => {
         console.error("Cloud sync read failed:", err);
-        showToast("Cloud read error: " + (err.message || "Check Firebase Rules"), "error");
+        if (!hasShownSyncError) {
+          hasShownSyncError = true;
+          showToast("Cloud read error: " + (err.message || "Check Firebase Rules"), "error");
+        }
       });
     }
 
@@ -846,6 +851,27 @@
       showToast(`Note saved for ${playerName}.`, "success");
     }
 
+    function autoSaveAttendanceNote(sessionId, playerName, note) {
+      const s = (state.attendanceSessions || []).find(x => x.id === sessionId);
+      if (!s) return;
+      if (!s.notes) s.notes = {};
+      s.notes[playerName] = note;
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        saveState();
+      }, 350);
+    }
+
+    function autoSaveAttendanceSession(id, field, value) {
+      const s = (state.attendanceSessions || []).find(x => x.id === id);
+      if (!s) return;
+      s[field] = value;
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        saveState();
+      }, 350);
+    }
+
     function parseDDMMYY(str) {
       if (!str) return NaN;
       const m = String(str).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
@@ -947,18 +973,23 @@
                 ${allSessions.map(s => `
                   <div class="grid sm:grid-cols-6 gap-2 items-start bg-obsidian-900 border border-zinc-800 rounded-xl p-2">
                     <textarea rows="2" placeholder="Mesocycle name"
+                      oninput="autoSaveAttendanceSession('${s.id}', 'cycle', this.value)"
                       onchange="updateAttendanceSession('${s.id}', 'cycle', this.value)"
                       class="bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2 py-1.5 text-[11px] text-ucgold font-semibold outline-none resize-y min-h-[40px]">${(s.cycle || "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</textarea>
                     <textarea rows="2" placeholder="DD/MM/YY"
+                      oninput="autoSaveAttendanceSession('${s.id}', 'isoDate', this.value)"
                       onchange="updateAttendanceSession('${s.id}', 'isoDate', this.value)"
                       class="bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2 py-1.5 text-[11px] text-white outline-none resize-y min-h-[40px]">${(s.isoDate || "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</textarea>
                     <textarea rows="2" placeholder="Label (e.g. Tue 6pm)"
+                      oninput="autoSaveAttendanceSession('${s.id}', 'date', this.value)"
                       onchange="updateAttendanceSession('${s.id}', 'date', this.value)"
                       class="bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2 py-1.5 text-[11px] text-white outline-none resize-y min-h-[40px]">${(s.date || "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</textarea>
                     <textarea rows="2" placeholder="Title"
+                      oninput="autoSaveAttendanceSession('${s.id}', 'title', this.value)"
                       onchange="updateAttendanceSession('${s.id}', 'title', this.value)"
                       class="bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2 py-1.5 text-[11px] text-white outline-none resize-y min-h-[40px]">${(s.title || "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</textarea>
                     <textarea rows="2" placeholder="Location"
+                      oninput="autoSaveAttendanceSession('${s.id}', 'location', this.value)"
                       onchange="updateAttendanceSession('${s.id}', 'location', this.value)"
                       class="bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2 py-1.5 text-[11px] text-zinc-300 outline-none resize-y min-h-[40px]">${(s.location || "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</textarea>
                     <button type="button" onclick="deleteAttendanceSession('${s.id}')"
@@ -1001,10 +1032,12 @@
                           </select>
                           ${currentMode === "coach" ? `
                             <textarea rows="2" placeholder="Add detailed notes..."
+                              oninput="autoSaveAttendanceNote('${s.id}', '${safeP}', this.value)"
                               onchange="setAttendanceNote('${s.id}', '${safeP}', this.value)"
                               class="w-full bg-obsidian-950/90 border border-zinc-800 focus:border-ucgold rounded-md px-2 py-1.5 text-[10px] leading-snug text-zinc-200 placeholder:text-zinc-600 outline-none resize-y min-h-[44px]">${safeTextareaNote}</textarea>
                           ` : `
                             <textarea rows="2" placeholder="Add note..."
+                              oninput="autoSaveAttendanceNote('${s.id}', '${safeP}', this.value)"
                               onchange="setAttendanceNote('${s.id}', '${safeP}', this.value)"
                               class="w-full bg-obsidian-950/90 border border-zinc-800 focus:border-ucgold rounded-md px-2 py-1.5 text-[10px] leading-snug text-zinc-300 placeholder:text-zinc-600 outline-none resize-y min-h-[40px]">${safeTextareaNote}</textarea>
                           `}
