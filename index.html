@@ -289,6 +289,43 @@
     let isSavingToCloud = false;
     let hasShownSyncError = false;
     let autoSaveTimer = null;
+
+    let currentMode = "player"; // "player" | "coach"
+    let activeTab = "home";
+    let formationMode = "in";
+    let videoFilter = "All";
+    let attendanceCycleFilter = "All";
+
+    const DEFAULT_STATE = {
+      weeklyFocus: {
+        firstXI: { opponent: "Cashmere Technical", dateTime: "Sun 1:00 PM", venue: "Ilam Fields #1", cue: "Press high on backward passes and switch play quickly through the pivot." },
+        secondXI: { opponent: "Coastal Spirit", dateTime: "Sat 12:30 PM", venue: "Ilam Fields #2", cue: "Stay compact out of possession and look to break into wide channels." }
+      },
+      coachNotes: "Training this week is on Ilam Fields #1. Please bring both cleats and runners.",
+      roster: [],
+      squadTracker: [
+        { id: "st1", name: "Alex Taylor", position: "GK", status: "Available" },
+        { id: "st2", name: "Sam Reid", position: "CB", status: "Available" },
+        { id: "st3", name: "Jordan Lee", position: "CM", status: "Available" }
+      ],
+      attendanceSessions: [
+        { id: "att1", cycle: "Mesocycle 1", isoDate: "12/01/27", date: "Tue 6:00 PM", title: "Possession & Press", location: "Ilam #1", records: {}, notes: {} }
+      ],
+      videos: [],
+      setPieces: { attackingCorners: [], defendingCorners: [], freeKicks: [] },
+      sessionPlans: [],
+      scoutingReports: [],
+      teamSelection: null,
+      lastUpdated: 0
+    };
+
+    let state = (() => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(saved) };
+      } catch (_) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    })();
     try {
       if (window.firebase && firebaseConfig.databaseURL) {
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
@@ -298,80 +335,23 @@
       console.error("Firebase init failed:", err);
     }
 
-    const DEFAULT_STATE = {
-      roster: [
-        "A. Bennett", "C. Davis", "E. Fraser", "G. Harris", "H. Jenkins",
-        "K. Lawson", "L. Mitchell", "M. O'Connor", "N. Patel", "O. Reid",
-        "P. Shaw", "R. Taylor", "S. Walker", "T. Young"
-      ],
-      weeklyFocus: {
-        firstXI: {
-          opponent: "Coastal Spirit",
-          dateTime: "Sat 12:30 PM",
-          venue: "Ilam Fields #1",
-          cue: "Quick switches through the pivot and aggressive counter-pressing."
-        },
-        secondXI: {
-          opponent: "Cashmere Technical Res",
-          dateTime: "Sat 10:30 AM",
-          venue: "Ilam Fields #2",
-          cue: "Compact mid-block and fast vertical transitions into wide areas."
-        }
-      },
-      coachNotes: "Focus on recovery protocols after Saturday's double-header. Confirm availability by Tuesday 5:00 PM.",
-      videos: [
-        { id: "v1", title: "Round 3 Full Match Replay", category: "Full Match VEO", opponent: "Halswell United", url: "https://app.veo.co/", date: "2027 Season" },
-        { id: "v2", title: "High Press Triggers vs Coastal", category: "Defensive Structure", opponent: "Coastal Spirit", url: "https://app.veo.co/", date: "2027 Season" }
-      ],
-      setPieces: {
-        attackingCorners: [
-          "Near-post run by ST to flick across the 6-yard box",
-          "Back-post arrival from CB attacking the far channel",
-          "Edge of box counter-press lock by DM & RB"
-        ],
-        defendingCorners: [
-          "3 zonal markers across the 6-yard line (front, central, far)",
-          "Player-to-player marking on opposition primary aerial threats",
-          "High outlet LW staying up on halfway line"
-        ],
-        freeKicks: [
-          "Wide delivery whipped into the corridor of uncertainty",
-          "Short routine option with overlap to pull markers out"
-        ]
-      },
-      attendanceSessions: [
-        { id: "att1", cycle: "Mesocycle 1", date: "Tue 6:00 PM", title: "High-Press & Finishing", location: "Ilam #1", records: {} },
-        { id: "att2", cycle: "Mesocycle 1", date: "Thu 6:00 PM", title: "Set Pieces & Unit Shape", location: "Ilam #1", records: {} },
-        { id: "att3", cycle: "Mesocycle 2", date: "Tue 6:00 PM", title: "Build-Up Through the Pivot", location: "Ilam #1", records: {} }
-      ],
-      sessionPlans: [],
-      squadTracker: [
-        { id: "st1", name: "A. Bennett", position: "GK", status: "Available" },
-        { id: "st2", name: "C. Davis", position: "CB", status: "Available" },
-        { id: "st3", name: "E. Fraser", position: "CM", status: "Modified" }
-      ],
-      scoutingReports: [
-        { id: "sc1", opponent: "Coastal Spirit", date: "Round 4", keyThreat: "Fast right winger cutting inside onto her left foot.", weakness: "Space behind fullbacks on quick switches." }
-      ],
-      teamSelection: null
-    };
-
-    let state = loadState();
-    let currentMode = "player"; // "player" | "coach"
-    let activeTab = "home";
-    let formationMode = "in"; // "in" | "out"
-    let videoFilter = "All";
-    let attendanceCycleFilter = "All";
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-        const parsed = JSON.parse(raw);
-        return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
-      } catch (err) {
-        console.error("Failed to load state:", err);
-        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    function setSyncStatus(status, detail) {
+      let el = document.getElementById("sync-status-pill");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "sync-status-pill";
+        el.className = "fixed bottom-16 lg:bottom-4 right-4 z-[90] px-3 py-1.5 rounded-full text-[11px] font-bold border shadow-lg backdrop-blur-md transition flex items-center gap-1.5";
+        document.body.appendChild(el);
+      }
+      if (status === "live") {
+        el.className = "fixed bottom-16 lg:bottom-4 right-4 z-[90] px-3 py-1.5 rounded-full text-[11px] font-bold border shadow-lg backdrop-blur-md transition flex items-center gap-1.5 bg-emerald-950/90 border-emerald-500/50 text-emerald-300";
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Cloud Live`;
+      } else if (status === "saving") {
+        el.className = "fixed bottom-16 lg:bottom-4 right-4 z-[90] px-3 py-1.5 rounded-full text-[11px] font-bold border shadow-lg backdrop-blur-md transition flex items-center gap-1.5 bg-amber-950/90 border-amber-500/50 text-amber-300";
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Syncing...`;
+      } else {
+        el.className = "fixed bottom-16 lg:bottom-4 right-4 z-[90] px-3 py-1.5 rounded-full text-[11px] font-bold border shadow-lg backdrop-blur-md transition flex items-center gap-1.5 bg-rose-950/90 border-rose-500/50 text-rose-300";
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span> ${detail || "Sync Error"}`;
       }
     }
 
@@ -384,11 +364,14 @@
       }
       if (cloudDb && !isRemoteUpdate) {
         isSavingToCloud = true;
+        setSyncStatus("saving");
         cloudDb.ref("hubState").set(state).then(() => {
           isSavingToCloud = false;
+          setSyncStatus("live");
         }).catch(err => {
           isSavingToCloud = false;
           console.error("Cloud sync write failed:", err);
+          setSyncStatus("error", err.code === "PERMISSION_DENIED" ? "Firebase Rules Blocked" : "Write Failed");
           showToast("Cloud sync failed: " + (err.message || "Check connection"), "error");
         });
       }
@@ -396,17 +379,23 @@
 
     function initCloudSync() {
       if (!cloudDb) {
+        setSyncStatus("error", "Offline / No DB");
         showToast("Cloud DB not loaded — check internet connection", "error");
         return;
       }
+      setSyncStatus("saving");
       const ref = cloudDb.ref("hubState");
       ref.on("value", (snapshot) => {
         const val = snapshot.val();
         if (!val) {
           // Seed cloud database on first ever load
-          ref.set(state).catch(err => console.error("Initial cloud seed failed:", err));
+          ref.set(state).then(() => setSyncStatus("live")).catch(err => {
+            console.error("Initial cloud seed failed:", err);
+            setSyncStatus("error", err.code === "PERMISSION_DENIED" ? "Firebase Rules Blocked" : "Seed Failed");
+          });
           return;
         }
+        setSyncStatus("live");
         // Skip echo while this device is actively pushing its own write
         if (isSavingToCloud) return;
 
@@ -418,10 +407,15 @@
         } catch (err) {
           console.error("Local cache sync failed:", err);
         }
-        render();
+        // Avoid interrupting the user while actively typing in an input or textarea
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (activeTag !== "INPUT" && activeTag !== "TEXTAREA") {
+          render();
+        }
         isRemoteUpdate = false;
       }, (err) => {
         console.error("Cloud sync read failed:", err);
+        setSyncStatus("error", err.code === "PERMISSION_DENIED" ? "Firebase Rules Blocked" : "Read Error");
         if (!hasShownSyncError) {
           hasShownSyncError = true;
           showToast("Cloud read error: " + (err.message || "Check Firebase Rules"), "error");
@@ -834,12 +828,56 @@
     }
 
     function setAttendanceStatus(sessionId, playerName, status) {
-      const s = (state.attendanceSessions || []).find(x => x.id === sessionId);
-      if (!s) return;
+      const idx = (state.attendanceSessions || []).findIndex(x => x.id === sessionId);
+      if (idx === -1) return;
+      const s = state.attendanceSessions[idx];
       if (!s.records) s.records = {};
       s.records[playerName] = status;
-      saveState();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      if (cloudDb && !isRemoteUpdate) {
+        setSyncStatus("saving");
+        cloudDb.ref(`hubState/attendanceSessions/${idx}/records/${encodeURIComponent(playerName).replace(/\./g, "%2E")}`).set(status)
+          .then(() => { setSyncStatus("live"); })
+          .catch(() => saveState());
+      } else {
+        saveState();
+      }
       showToast(`${playerName} updated to ${status || "—"}.`, "success");
+    }
+
+    function setAttendanceNote(sessionId, playerName, note) {
+      const idx = (state.attendanceSessions || []).findIndex(x => x.id === sessionId);
+      if (idx === -1) return;
+      const s = state.attendanceSessions[idx];
+      if (!s.notes) s.notes = {};
+      s.notes[playerName] = note;
+      saveState();
+      showToast(`Note saved for ${playerName}.`, "success");
+    }
+
+    function autoSaveAttendanceNote(sessionId, playerName, note) {
+      const s = (state.attendanceSessions || []).find(x => x.id === sessionId);
+      if (!s) return;
+      if (!s.notes) s.notes = {};
+      s.notes[playerName] = note;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      setSyncStatus("saving");
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        saveState();
+      }, 450);
+    }
+
+    function autoSaveAttendanceSession(id, field, value) {
+      const s = (state.attendanceSessions || []).find(x => x.id === id);
+      if (!s) return;
+      s[field] = value;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      setSyncStatus("saving");
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        saveState();
+      }, 450);
     }
 
     function setAttendanceNote(sessionId, playerName, note) {
