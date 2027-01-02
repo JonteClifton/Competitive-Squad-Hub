@@ -307,7 +307,8 @@
       squadTracker: [
         { id: "st1", name: "Alex Taylor", position: "GK", status: "Available" },
         { id: "st2", name: "Sam Reid", position: "CB", status: "Available" },
-        { id: "st3", name: "Jordan Lee", position: "CM", status: "Available" }
+        { id: "st3", name: "Jordan Lee", position: "CM", status: "Available" },
+        { id: "st4", name: "A. Bennett", position: "RW", status: "Available" }
       ],
       attendanceSessions: [
         { id: "att1", cycle: "Mesocycle 1", isoDate: "12/01/27", date: "Tue 6:00 PM", title: "Possession & Press", location: "Ilam #1", records: {}, notes: {} }
@@ -341,7 +342,12 @@
       if (!el) {
         el = document.createElement("div");
         el.id = "sync-status-pill";
-        el.className = "fixed bottom-16 lg:bottom-4 right-4 z-[90] px-3 py-1.5 rounded-full text-[11px] font-bold border shadow-lg backdrop-blur-md transition flex items-center gap-1.5";
+        el.onclick = () => {
+          if (el.textContent.includes("Error") || el.textContent.includes("Timed Out") || el.textContent.includes("Blocked")) {
+            saveState();
+          }
+        };
+        el.className = "fixed bottom-16 lg:bottom-4 right-4 z-[90] px-3 py-1.5 rounded-full text-[11px] font-bold border shadow-lg backdrop-blur-md transition flex items-center gap-1.5 cursor-pointer";
         document.body.appendChild(el);
       }
       if (status === "live") {
@@ -351,15 +357,52 @@
         el.className = "fixed bottom-16 lg:bottom-4 right-4 z-[90] px-3 py-1.5 rounded-full text-[11px] font-bold border shadow-lg backdrop-blur-md transition flex items-center gap-1.5 bg-amber-950/90 border-amber-500/50 text-amber-300";
         el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Syncing...`;
       } else {
-        el.className = "fixed bottom-16 lg:bottom-4 right-4 z-[90] px-3 py-1.5 rounded-full text-[11px] font-bold border shadow-lg backdrop-blur-md transition flex items-center gap-1.5 bg-rose-950/90 border-rose-500/50 text-rose-300";
-        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span> ${detail || "Sync Error"}`;
+        el.className = "fixed bottom-16 lg:bottom-4 right-4 z-[90] px-3 py-1.5 rounded-full text-[11px] font-bold border shadow-lg backdrop-blur-md transition flex items-center gap-1.5 cursor-pointer bg-rose-950/90 border-rose-500/50 text-rose-300 hover:bg-rose-900/90";
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span> ${detail || "Sync Error"} (Retry)`;
       }
+    }
+
+    // Sanitize object keys before saving to Firebase (replaces . # $ / [ ])
+    function encodeFirebaseKeys(obj) {
+      if (obj === null || typeof obj !== "object") return obj;
+      if (Array.isArray(obj)) return obj.map(encodeFirebaseKeys);
+      const out = {};
+      for (const [k, v] of Object.entries(obj)) {
+        const safeKey = k
+          .replace(/\./g, "__DOT__")
+          .replace(/#/g, "__HASH__")
+          .replace(/\$/g, "__DOLLAR__")
+          .replace(/\//g, "__SLASH__")
+          .replace(/\[/g, "__OBR__")
+          .replace(/\]/g, "__CBR__");
+        out[safeKey] = encodeFirebaseKeys(v);
+      }
+      return out;
+    }
+
+    // Restore original keys after reading from Firebase
+    function decodeFirebaseKeys(obj) {
+      if (obj === null || typeof obj !== "object") return obj;
+      if (Array.isArray(obj)) return obj.map(decodeFirebaseKeys);
+      const out = {};
+      for (const [k, v] of Object.entries(obj)) {
+        const origKey = k
+          .replace(/__DOT__/g, ".")
+          .replace(/__HASH__/g, "#")
+          .replace(/__DOLLAR__/g, "$")
+          .replace(/__SLASH__/g, "/")
+          .replace(/__OBR__/g, "[")
+          .replace(/__CBR__/g, "]");
+        out[origKey] = decodeFirebaseKeys(v);
+      }
+      return out;
     }
 
     function saveState() {
       state.lastUpdated = Date.now();
       lastLocalWriteTime = Date.now();
       const cleanState = JSON.parse(JSON.stringify(state));
+      const payload = encodeFirebaseKeys(cleanState);
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanState));
       } catch (err) {
@@ -376,7 +419,7 @@
             showToast("Cloud sync timed out — check Firebase Rules or internet", "error");
           }
         }, 5000);
-        cloudDb.ref("hubState").set(cleanState).then(() => {
+        cloudDb.ref("hubState").set(payload).then(() => {
           finished = true;
           clearTimeout(safetyTimer);
           isSavingToCloud = false;
@@ -408,16 +451,16 @@
       }, 6000);
       ref.on("value", (snapshot) => {
         clearTimeout(connectTimer);
-        const val = snapshot.val();
+        const val = decodeFirebaseKeys(snapshot.val());
         if (!val) {
-          const cleanState = JSON.parse(JSON.stringify(state));
-          ref.set(cleanState).then(() => setSyncStatus("live")).catch(err => {
+          const payload = encodeFirebaseKeys(JSON.parse(JSON.stringify(state)));
+          ref.set(payload).then(() => setSyncStatus("live")).catch(err => {
             console.error("Initial cloud seed failed:", err);
             setSyncStatus("error", err.code === "PERMISSION_DENIED" ? "Firebase Rules Blocked" : "Seed Failed");
           });
           return;
         }
-        if (isSavingToCloud || (Date.now() - lastLocalWriteTime < 2500)) {
+        if (isSavingToCloud || (Date.now() - lastLocalWriteTime < 2000)) {
           setSyncStatus("live");
           return;
         }
