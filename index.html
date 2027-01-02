@@ -286,6 +286,7 @@
 
     let cloudDb = null;
     let isRemoteUpdate = false;
+    let isSavingToCloud = false;
     try {
       if (window.firebase && firebaseConfig.databaseURL) {
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
@@ -373,14 +374,20 @@
     }
 
     function saveState() {
+      state.lastUpdated = Date.now();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {
         console.error("Failed to save state locally:", err);
       }
       if (cloudDb && !isRemoteUpdate) {
-        cloudDb.ref("hubState").set(state).catch(err => {
+        isSavingToCloud = true;
+        cloudDb.ref("hubState").update(state).then(() => {
+          isSavingToCloud = false;
+        }).catch(err => {
+          isSavingToCloud = false;
           console.error("Cloud sync write failed:", err);
+          showToast("Cloud sync failed: " + (err.message || "Check connection"), "error");
         });
       }
     }
@@ -395,6 +402,12 @@
           ref.set(state).catch(err => console.error("Initial cloud seed failed:", err));
           return;
         }
+        // Don't overwrite local state mid-write or with an older snapshot
+        if (isSavingToCloud) return;
+        const remoteTs = val.lastUpdated || 0;
+        const localTs = state.lastUpdated || 0;
+        if (localTs && remoteTs < localTs) return;
+
         isRemoteUpdate = true;
         const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
         state = { ...base, ...val };
@@ -407,6 +420,7 @@
         isRemoteUpdate = false;
       }, (err) => {
         console.error("Cloud sync read failed:", err);
+        showToast("Cloud read error: " + (err.message || "Check Firebase Rules"), "error");
       });
     }
 
