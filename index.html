@@ -838,7 +838,8 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
       if (cloudDb && !isRemoteUpdate) {
         setSyncStatus("saving");
-        cloudDb.ref(`hubState/attendanceSessions/${idx}/records/${encodeURIComponent(playerName).replace(/\./g, "%2E")}`).set(status)
+        const safeKey = String(playerName).replace(/[.#$\[\]\/]/g, "_");
+        cloudDb.ref(`hubState/attendanceSessions/${idx}/records/${safeKey}`).set(status)
           .then(() => { setSyncStatus("live"); })
           .catch(() => saveState());
       } else {
@@ -856,7 +857,8 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
       if (cloudDb && !isRemoteUpdate) {
         setSyncStatus("saving");
-        cloudDb.ref(`hubState/attendanceSessions/${idx}/notes/${encodeURIComponent(playerName).replace(/\./g, "%2E")}`).set(note)
+        const safeKey = String(playerName).replace(/[.#$\[\]\/]/g, "_");
+        cloudDb.ref(`hubState/attendanceSessions/${idx}/notes/${safeKey}`).set(note)
           .then(() => { setSyncStatus("live"); })
           .catch(() => saveState());
       } else {
