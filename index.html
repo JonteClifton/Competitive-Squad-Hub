@@ -262,877 +262,482 @@
 
   <script>
     // =========================================================================
-    // CONFIGURATION (Toggle Player Gate ON/OFF easily)
+    // CONFIGURATION & CORE STATE
     // =========================================================================
-    const ENABLE_PLAYER_GATE = false; // Set to true to require passcode on load
-    const PLAYER_PASSCODES = ["UCAFC2027", "UCAFC"];
     const COACH_PIN = "092730";
-    const STORAGE_KEY = "ucafc_wcs_2027_season_v1";
+    const PLAYER_PASSCODE = "UCAFC2027";
+    const ENABLE_PLAYER_GATE = false; // Set true to require squad passcode on load
+    const STORAGE_KEY = "ucafc_wcs_hub_state_v1";
 
-    // =========================================================================
-    // DEFAULT DATA (Regular Season — Persisted to localStorage)
-    // =========================================================================
     const DEFAULT_STATE = {
+      roster: [
+        "A. Bennett", "C. Davis", "E. Fraser", "G. Harris", "H. Jenkins",
+        "K. Lawson", "L. Mitchell", "M. O'Connor", "N. Patel", "O. Reid",
+        "P. Shaw", "R. Taylor", "S. Walker", "T. Young"
+      ],
       weeklyFocus: {
         firstXI: {
-          squadName: "First XI",
-          competition: "Women's Canterbury Premiership",
-          opponent: "Round 4 vs Coastal Spirit",
-          dateTime: "Sunday • 1:00 PM KO",
-          venue: "Ilam Fields (Field 1)",
-          cue: "Protect central spaces early, switch the point of attack quickly, and attack the box with numbers."
+          opponent: "Coastal Spirit",
+          dateTime: "Sat 12:30 PM",
+          venue: "Ilam Fields #1",
+          cue: "Quick switches through the pivot and aggressive counter-pressing."
         },
         secondXI: {
-          squadName: "Second XI",
-          competition: "Women's Canterbury Championship",
-          opponent: "Round 4 vs Cashmere Technical Reserves",
-          dateTime: "Sunday • 11:00 AM KO",
-          venue: "Ilam Fields (Field 2)",
-          cue: "Play forward early when the space is on, stay connected defensively, and compete for every second ball."
+          opponent: "Cashmere Technical Res",
+          dateTime: "Sat 10:30 AM",
+          venue: "Ilam Fields #2",
+          cue: "Compact mid-block and fast vertical transitions into wide areas."
         }
       },
+      coachNotes: "Focus on recovery protocols after Saturday's double-header. Confirm availability by Tuesday 5:00 PM.",
       videos: [
-        {
-          id: "v1",
-          title: "Round 3 Full Match Replay — vs Cashmere Technical",
-          category: "Full Match VEO",
-          date: "Rd 3",
-          opponent: "Cashmere Technical",
-          url: "https://app.veo.co/"
-        },
-        {
-          id: "v2",
-          title: "Attacking Principles — Switching Play & Final Third",
-          category: "Attacking Principles",
-          date: "Rd 3",
-          opponent: "Highlight Reel",
-          url: "https://www.hudl.com/"
-        },
-        {
-          id: "v3",
-          title: "Defensive Compactness & Rest Defense Review",
-          category: "Defensive Structure",
-          date: "Rd 2",
-          opponent: "Team Analysis",
-          url: "https://app.veo.co/"
-        }
+        { id: "v1", title: "Round 3 Full Match Replay", category: "Full Match VEO", opponent: "Halswell United", url: "https://app.veo.co/", date: "2027 Season" },
+        { id: "v2", title: "High Press Triggers vs Coastal", category: "Defensive Structure", opponent: "Coastal Spirit", url: "https://app.veo.co/", date: "2027 Season" }
       ],
-      playbooks: [
-        {
-          id: "p1",
-          phase: "Phase 1: Build-Up",
-          subtitle: "Playing Through the First Line",
-          cues: [
-            "Maintain clear passing angles and open body shape to see the pitch.",
-            "Use the goalkeeper and centre backs patiently to draw pressure before playing forward."
-          ]
-        },
-        {
-          id: "p2",
-          phase: "Phase 2: Progression & Width",
-          subtitle: "Controlling the Midfield",
-          cues: [
-            "Use width and depth to create space between opposition lines.",
-            "Look to switch the point of attack when one side becomes congested."
-          ]
-        },
-        {
-          id: "p3",
-          phase: "Phase 3: Final Third",
-          subtitle: "Creating & Finishing Chances",
-          cues: [
-            "Positive movement into the box with strong weak-side support.",
-            "Commit to early runs across the front post and hold the edge of the box for second balls."
-          ]
-        },
-        {
-          id: "p4",
-          phase: "Phase 4: Defensive Compactness",
-          subtitle: "Out of Possession",
-          cues: [
-            "Stay connected across units and work together to protect central spaces.",
-            "Press aggressively on backward or heavy touches while maintaining cover behind."
-          ]
-        }
-      ],
-      training: [
-        {
-          day: "Tuesday",
-          time: "6:15 PM Arrival • 6:30–8:00 PM",
-          venue: "Ilam Fields (Turf)",
-          focus: "MD-5 — Recovery, Technical Detail & Possession",
-          notes: "Bring boots + trainers and water bottle."
-        },
-        {
-          day: "Thursday",
-          time: "6:15 PM Arrival • 6:30–8:00 PM",
-          venue: "Ilam Fields (Field 2)",
-          focus: "MD-3 — Tactical Shape, Transition & Set Pieces",
-          notes: "Video review in clubrooms from 6:00 PM if notified."
-        },
-        {
-          day: "Sunday",
-          time: "12:00 PM Meet • 1:00 PM KO",
-          venue: "Ilam Fields (Field 1)",
-          focus: "Matchday — Women's South Island League",
-          notes: "Full maroon kit. Arrive 60 mins prior to kick-off."
-        }
-      ],
-      sessions: [
-        {
-          id: "s1",
-          title: "MD-5 Technical & Possession Progression",
-          duration: "75 mins",
-          objective: "Reinforce scanning, body shape, and quick ball circulation under pressure.",
-          drills: "Warm-up Rondo (15') • Positional Possession (20') • Transition Game (30') • Cool Down (10')",
-          link: "https://www.sportssessionplanner.com/"
-        },
-        {
-          id: "s2",
-          title: "MD-3 Match Preparation & Set Pieces",
-          duration: "80 mins",
-          objective: "Rehearse in/out-of-possession shape and Sunday's attacking/defending restarts.",
-          drills: "Dynamic Activation (15') • 11v11 Tactical Phase (35') • Corners & Free Kicks (20') • Stretch (10')",
-          link: "https://www.sportssessionplanner.com/"
-        }
-      ],
-      squad: [
-        { id: "sq1", name: "Alex Morgan", pos: "GK", status: "Available" },
-        { id: "sq2", name: "Brooke Taylor", pos: "DEF", status: "Available" },
-        { id: "sq3", name: "Chloe Bennett", pos: "DEF", status: "Available" },
-        { id: "sq4", name: "Ella Jenkins", pos: "MID", status: "Modified" },
-        { id: "sq5", name: "Grace Wilson", pos: "MID", status: "Available" },
-        { id: "sq6", name: "Hannah Reid", pos: "FWD", status: "Available" }
-      ],
-      roster: [
-        "Alex Morgan",
-        "Brooke Taylor",
-        "Chloe Bennett",
-        "Ella Jenkins",
-        "Grace Wilson",
-        "Hannah Reid"
-      ],
+      setPieces: {
+        attackingCorners: [
+          "Near-post run by ST to flick across the 6-yard box",
+          "Back-post arrival from CB attacking the far channel",
+          "Edge of box counter-press lock by DM & RB"
+        ],
+        defendingCorners: [
+          "3 zonal markers across the 6-yard line (front, central, far)",
+          "Player-to-player marking on opposition primary aerial threats",
+          "High outlet LW staying up on halfway line"
+        ],
+        freeKicks: [
+          "Wide delivery whipped into the corridor of uncertainty",
+          "Short routine option with overlap to pull markers out"
+        ]
+      },
       attendanceSessions: [
-        {
-          id: "att1",
-          mesocycle: "Mesocycle 1 • Rounds 1–4",
-          title: "Tuesday Training (MD-5)",
-          date: "2027-04-06",
-          time: "6:30–8:00 PM",
-          location: "Ilam Fields (Turf)",
-          notes: "Bring boots & water.",
-          records: {
-            "Alex Morgan": { status: "Attending", note: "" },
-            "Ella Jenkins": { status: "Maybe", note: "Checking ankle with physio." }
-          }
-        },
-        {
-          id: "att2",
-          mesocycle: "Mesocycle 1 • Rounds 1–4",
-          title: "Thursday Training (MD-3)",
-          date: "2027-04-08",
-          time: "6:30–8:00 PM",
-          location: "Ilam Fields (Field 2)",
-          notes: "Tactical & set pieces.",
-          records: {
-            "Brooke Taylor": { status: "Attending", note: "" },
-            "Hannah Reid": { status: "Not Attending", note: "Uni lab clash." }
-          }
-        },
-        {
-          id: "att3",
-          mesocycle: "Mesocycle 1 • Rounds 1–4",
-          title: "Round 4 vs Coastal Spirit",
-          date: "2027-04-11",
-          time: "1:00 PM KO",
-          location: "Ilam Fields (Field 1)",
-          notes: "Arrive 12:00 PM.",
-          records: {}
-        },
-        {
-          id: "att4",
-          mesocycle: "Mesocycle 2 • Rounds 5–8",
-          title: "Tuesday Training (MD-5)",
-          date: "2027-04-13",
-          time: "6:30–8:00 PM",
-          location: "Ilam Fields (Turf)",
-          notes: "Recovery & ball circulation.",
-          records: {}
-        }
+        { id: "att1", cycle: "Mesocycle 1", date: "Tue 6:00 PM", title: "High-Press & Finishing", location: "Ilam #1", records: {} },
+        { id: "att2", cycle: "Mesocycle 1", date: "Thu 6:00 PM", title: "Set Pieces & Unit Shape", location: "Ilam #1", records: {} },
+        { id: "att3", cycle: "Mesocycle 2", date: "Tue 6:00 PM", title: "Build-Up Through the Pivot", location: "Ilam #1", records: {} }
+      ],
+      sessionPlans: [],
+      squadTracker: [
+        { id: "st1", name: "A. Bennett", position: "GK", status: "Available" },
+        { id: "st2", name: "C. Davis", position: "CB", status: "Available" },
+        { id: "st3", name: "E. Fraser", position: "CM", status: "Modified" }
       ],
       scoutingReports: [
-        {
-          id: "sc1",
-          round: "Round 4",
-          opponent: "Coastal Spirit",
-          formation: "4-3-3",
-          strengths: "Quick transitions through wide channels and aggressive front-post corner runs.",
-          weaknesses: "Space opens behind fullbacks when they push high in build-up.",
-          keyNotes: "Stay compact centrally and look to switch play early to exploit weak-side space."
-        }
+        { id: "sc1", opponent: "Coastal Spirit", date: "Round 4", keyThreat: "Fast right winger cutting inside onto her left foot.", weakness: "Space behind fullbacks on quick switches." }
       ],
-      coachNotes: "Round 4 focus: Maintain defensive compactness in the middle third and be decisive with our final-third entries. Double-check attendance by Wednesday 5:00 PM so we can lock in Sunday's matchday squad.",
-      teamSelection: {
-        formation: "4-3-3",
-        lineup: {
-          "GK": "",
-          "LB": "",
-          "LCB": "",
-          "RCB": "",
-          "RB": "",
-          "LCM": "",
-          "CM": "",
-          "RCM": "",
-          "LW": "",
-          "ST": "",
-          "RW": ""
-        },
-        bench: [],
-        staff: {
-          "Head Coach": "",
-          "Assistant Coach": "",
-          "Manager": "",
-          "GK Coach": "",
-          "S&C": "",
-          "Physio": ""
-        }
-      }
+      teamSelection: null
     };
 
-    // Generic Sample 4-3-3 Tactical Board Positions
-    const TACTICAL_POSITIONS = [
-      {
-        id: "gk", label: "GK", number: "1",
-        att: { left: 50, top: 89 },
-        def: { left: 50, top: 90 },
-        role: "Goalkeeper (Sample)",
-        attacking: "Provides a calm passing option behind the back line and helps switch the point of attack.",
-        defending: "Communicates clearly with defenders and manages space behind the line."
-      },
-      {
-        id: "rb", label: "RB", number: "2",
-        att: { left: 82, top: 68 },
-        def: { left: 80, top: 73 },
-        role: "Right Back (Sample)",
-        attacking: "Supports wide play and maintains balanced shape behind the ball.",
-        defending: "Defends the wide channel and stays connected to the central defenders."
-      },
-      {
-        id: "rcb", label: "RCB", number: "4",
-        att: { left: 62, top: 76 },
-        def: { left: 59, top: 75 },
-        role: "Right Center Back (Sample)",
-        attacking: "Offers simple forward passes and keeps composure in possession.",
-        defending: "Protects central space, tracks runners, and organizes line height."
-      },
-      {
-        id: "lcb", label: "LCB", number: "5",
-        att: { left: 38, top: 76 },
-        def: { left: 41, top: 75 },
-        role: "Left Center Back (Sample)",
-        attacking: "Splits to create passing angles and supports ball circulation.",
-        defending: "Protects central space and covers teammates on the left side."
-      },
-      {
-        id: "lb", label: "LB", number: "3",
-        att: { left: 18, top: 68 },
-        def: { left: 20, top: 73 },
-        role: "Left Back (Sample)",
-        attacking: "Provides balance and width on the left flank during build-up.",
-        defending: "Tracks wide runners and stays compact with the back four."
-      },
-      {
-        id: "dm", label: "CM", number: "6",
-        att: { left: 50, top: 58 },
-        def: { left: 50, top: 58 },
-        role: "Central Midfielder (Sample)",
-        attacking: "Links defense to attack with sharp scanning and simple passes.",
-        defending: "Screens the space in front of the back line and stays compact."
-      },
-      {
-        id: "lcm", label: "LCM", number: "8",
-        att: { left: 33, top: 43 },
-        def: { left: 34, top: 47 },
-        role: "Left Midfielder (Sample)",
-        attacking: "Looks to receive between lines and connect with forwards.",
-        defending: "Closes down central passing lanes and supports pressing."
-      },
-      {
-        id: "rcm", label: "RCM", number: "10",
-        att: { left: 67, top: 43 },
-        def: { left: 66, top: 47 },
-        role: "Right Midfielder (Sample)",
-        attacking: "Creates combinations in midfield and supports attacks into the box.",
-        defending: "Maintains midfield compactness and recovers swiftly."
-      },
-      {
-        id: "lw", label: "LW", number: "11",
-        att: { left: 15, top: 27 },
-        def: { left: 20, top: 34 },
-        role: "Left Winger (Sample)",
-        attacking: "Stretches the pitch wide and looks to threaten in 1v1 moments.",
-        defending: "Supports the midfield line and tracks opposition fullbacks."
-      },
-      {
-        id: "rw", label: "RW", number: "7",
-        att: { left: 85, top: 27 },
-        def: { left: 80, top: 34 },
-        role: "Right Winger (Sample)",
-        attacking: "Holds width on the right and attacks space behind the defense.",
-        defending: "Helps keep the team compact and applies wide pressure."
-      },
-      {
-        id: "st", label: "ST", number: "9",
-        att: { left: 50, top: 18 },
-        def: { left: 50, top: 26 },
-        role: "Forward (Sample)",
-        attacking: "Offers depth, holds up play, and attacks crossing areas.",
-        defending: "Leads the defensive shape and communicates from the front."
-      }
-    ];
-
-    // App Runtime State
     let state = loadState();
-    let appMode = "player"; // "player" | "coach"
-    let coachUnlocked = false;
-    let playerGatePassed = !ENABLE_PLAYER_GATE;
+    let currentMode = "player"; // "player" | "coach"
     let activeTab = "home";
-    let formationMode = "att"; // "att" | "def"
-    let selectedPosId = "dm";
+    let formationMode = "in"; // "in" | "out"
     let videoFilter = "All";
-    let setPieceTab = "att-corners";
-    let selectedAttSessionId = null;
+    let attendanceCycleFilter = "All";
 
-    // Nav Config
-    const PLAYER_NAV = [
-      { id: "home", label: "Dashboard", shortLabel: "Home", icon: "home" },
-      { id: "attendance", label: "Attendance", shortLabel: "Attend", icon: "clipboard-check" },
-      { id: "tactics", label: "Tactics Board", shortLabel: "Board", icon: "layout-grid" },
-      { id: "video", label: "Video Hub", shortLabel: "Video", icon: "play-circle" },
-      { id: "schedule", label: "Training", shortLabel: "Schedule", icon: "calendar" },
-      { id: "setpieces", label: "Set Pieces", shortLabel: "Set Pieces", icon: "flag" }
-    ];
-
-    const COACH_NAV = [
-      { id: "coach-home", label: "Coach Dashboard", shortLabel: "Focus", icon: "layout-dashboard" },
-      { id: "coach-attendance", label: "Attendance & Schedule", shortLabel: "Attend", icon: "clipboard-check" },
-      { id: "coach-selection", label: "Team Selection", shortLabel: "Lineup", icon: "shield" },
-      { id: "coach-sessions", label: "Session PDFs", shortLabel: "PDFs", icon: "file-text" },
-      { id: "coach-scouting", label: "Scouting", shortLabel: "Scout", icon: "eye" },
-      { id: "coach-squad", label: "Squad Tracker", shortLabel: "Squad", icon: "users" },
-      { id: "coach-links", label: "Links & Content", shortLabel: "Edit", icon: "link" }
-    ];
-
-    // =========================================================================
-    // STORAGE HELPERS
-    // =========================================================================
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
-      } catch (e) {
-        console.warn("Could not read localStorage:", e);
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+      } catch (err) {
+        console.error("Failed to load state:", err);
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn("Could not save to localStorage:", e);
+      } catch (err) {
+        console.error("Failed to save state:", err);
       }
     }
 
-    function resetDemoData() {
-      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      saveState();
-      showToast("Season defaults restored.", "success");
-      render();
+    function getSortedRoster() {
+      const trackerNames = (state.squadTracker || [])
+        .map(p => (p.name || "").trim())
+        .filter(Boolean);
+      const source = trackerNames.length ? trackerNames : (state.roster || []);
+      return [...new Set(source)].sort((a, b) => a.localeCompare(b));
     }
 
-    // =========================================================================
-    // TOAST NOTIFICATIONS
-    // =========================================================================
+    function getSelectablePlayers() {
+      const tracker = state.squadTracker || [];
+      if (!tracker.length) return getSortedRoster();
+      return [...new Set(
+        tracker
+          .filter(p => p.status !== "Unavailable" && p.status !== "Injured")
+          .map(p => (p.name || "").trim())
+          .filter(Boolean)
+      )].sort((a, b) => a.localeCompare(b));
+    }
+
     function showToast(message, type = "info") {
       const container = document.getElementById("toast-container");
-      const toast = document.createElement("div");
-      const borderColor = type === "success" ? "border-emerald-500/60" : type === "error" ? "border-red-500/60" : "border-ucgold/60";
-      const iconName = type === "success" ? "check-circle" : type === "error" ? "alert-circle" : "info";
-      toast.className = `pointer-events-auto flex items-center gap-2.5 bg-obsidian-800 ${borderColor} border text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl animate-fade`;
-      toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 text-ucgold shrink-0"></i><span>${message}</span>`;
-      container.appendChild(toast);
-      lucide.createIcons();
-      setTimeout(() => {
-        toast.style.opacity = "0";
-        toast.style.transform = "translateY(-6px)";
-        toast.style.transition = "all 0.25s ease";
-        setTimeout(() => toast.remove(), 250);
-      }, 2800);
+      if (!container) return;
+      const el = document.createElement("div");
+      const color = type === "success"
+        ? "border-emerald-500/50 bg-emerald-950/90 text-emerald-200"
+        : type === "error"
+          ? "border-rose-500/50 bg-rose-950/90 text-rose-200"
+          : "border-ucgold/40 bg-obsidian-800/95 text-white";
+      el.className = `pointer-events-auto border px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl animate-fade ${color}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
     }
 
     // =========================================================================
-    // PLAYER PASSCODE GATE (OPTIONAL)
+    // PLAYER GATE & COACH PIN MODALS
     // =========================================================================
     function checkPlayerGate() {
+      if (!ENABLE_PLAYER_GATE) return;
+      if (sessionStorage.getItem("ucafc_gate_unlocked") === "true") return;
       const modal = document.getElementById("player-gate-modal");
-      if (!playerGatePassed) {
+      if (modal) {
         modal.classList.remove("hidden");
         modal.classList.add("flex");
-      } else {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
       }
     }
 
     function handlePlayerGateSubmit(e) {
       e.preventDefault();
-      const val = document.getElementById("player-gate-input").value.trim().toUpperCase();
-      if (PLAYER_PASSCODES.includes(val)) {
-        playerGatePassed = true;
-        checkPlayerGate();
-        showToast("Welcome to the UCAFC Competitive Squad Hub!", "success");
-      } else {
-        document.getElementById("player-gate-error").classList.remove("hidden");
+      const input = document.getElementById("player-gate-input");
+      const err = document.getElementById("player-gate-error");
+      if (!input) return;
+      if (input.value.trim().toUpperCase() === PLAYER_PASSCODE) {
+        sessionStorage.setItem("ucafc_gate_unlocked", "true");
+        const modal = document.getElementById("player-gate-modal");
+        if (modal) {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }
+        if (err) err.classList.add("hidden");
+      } else if (err) {
+        err.classList.remove("hidden");
       }
     }
 
-    // =========================================================================
-    // COACH MODE SWITCHING & PIN MODAL
-    // =========================================================================
     function requestCoachMode() {
-      if (coachUnlocked) {
+      if (sessionStorage.getItem("ucafc_coach_unlocked") === "true") {
         switchMode("coach");
-      } else {
-        const modal = document.getElementById("pin-modal");
+        return;
+      }
+      const modal = document.getElementById("pin-modal");
+      if (modal) {
         modal.classList.remove("hidden");
         modal.classList.add("flex");
-        document.getElementById("pin-error").classList.add("hidden");
         const input = document.getElementById("pin-input");
-        input.value = "";
-        setTimeout(() => input.focus(), 100);
+        if (input) { input.value = ""; input.focus(); }
       }
     }
 
     function closePinModal() {
       const modal = document.getElementById("pin-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+      const err = document.getElementById("pin-error");
+      if (err) err.classList.add("hidden");
     }
 
     function handlePinSubmit(e) {
       e.preventDefault();
-      const val = document.getElementById("pin-input").value.trim();
-      if (val === COACH_PIN) {
-        coachUnlocked = true;
+      const input = document.getElementById("pin-input");
+      const err = document.getElementById("pin-error");
+      if (!input) return;
+      if (input.value.trim() === COACH_PIN) {
+        sessionStorage.setItem("ucafc_coach_unlocked", "true");
         closePinModal();
-        showToast("Coaching Hub unlocked.", "success");
         switchMode("coach");
-      } else {
-        document.getElementById("pin-error").classList.remove("hidden");
+        showToast("Coaching Hub unlocked.", "success");
+      } else if (err) {
+        err.classList.remove("hidden");
       }
     }
 
     function lockCoachMode() {
-      coachUnlocked = false;
-      showToast("Coaching Hub locked.", "info");
+      sessionStorage.removeItem("ucafc_coach_unlocked");
       switchMode("player");
-    }
-
-    function toggleModeMobile() {
-      if (appMode === "player") {
-        requestCoachMode();
-      } else {
-        switchMode("player");
-      }
+      showToast("Coaching Hub locked.", "info");
     }
 
     function switchMode(mode) {
-      appMode = mode;
-      activeTab = mode === "player" ? "home" : "coach-home";
+      currentMode = mode;
+      activeTab = mode === "coach" ? "team-selection" : "home";
       render();
     }
 
-    function navigate(tabId) {
+    function toggleModeMobile() {
+      if (currentMode === "coach") {
+        switchMode("player");
+      } else {
+        requestCoachMode();
+      }
+    }
+
+    function setTab(tabId) {
       activeTab = tabId;
-      window.scrollTo({ top: 0, behavior: "smooth" });
       render();
     }
 
     // =========================================================================
-    // RENDER CHROME
+    // NAVIGATION & RENDER ENGINE
     // =========================================================================
-    function renderChrome() {
-      const deskPlayerBtn = document.getElementById("desk-btn-player");
-      const deskCoachBtn = document.getElementById("desk-btn-coach");
+    function renderNav() {
+      const playerTabs = [
+        { id: "home", label: "Dashboard", icon: "home" },
+        { id: "attendance", label: "Attendance", icon: "check-square" },
+        { id: "schedule", label: "Training", icon: "calendar" },
+        { id: "tactics", label: "Tactics Board", icon: "compass" },
+        { id: "videos", label: "Video Hub", icon: "video" },
+        { id: "setpieces", label: "Set Pieces", icon: "flag" }
+      ];
+      const coachTabs = [
+        { id: "coach-home", label: "Overview & Focus", icon: "sliders" },
+        { id: "team-selection", label: "Team Selection", icon: "layout-grid" },
+        { id: "squad-tracker", label: "Squad Tracker", icon: "users" },
+        { id: "attendance", label: "Attendance", icon: "check-square" },
+        { id: "sessions", label: "PDF Sessions", icon: "file-text" },
+        { id: "scouting", label: "Scouting", icon: "search" },
+        { id: "links", label: "Video & Set Pieces", icon: "link" }
+      ];
+      const tabs = currentMode === "coach" ? coachTabs : playerTabs;
+
+      const deskNav = document.getElementById("desktop-nav");
+      if (deskNav) {
+        deskNav.innerHTML = tabs.map(t => `
+          <button onclick="setTab('${t.id}')"
+            class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition ${
+              activeTab === t.id
+                ? 'bg-ucmaroon text-white border border-ucgold/30 shadow'
+                : 'text-zinc-400 hover:text-white hover:bg-obsidian-800'
+            }">
+            <i data-lucide="${t.icon}" class="w-4 h-4"></i>
+            <span>${t.label}</span>
+          </button>
+        `).join("");
+      }
+
+      const mobNav = document.getElementById("mobile-bottom-nav");
+      if (mobNav) {
+        mobNav.innerHTML = tabs.slice(0, 5).map(t => `
+          <button onclick="setTab('${t.id}')"
+            class="flex flex-col items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold transition ${
+              activeTab === t.id ? 'text-ucgold' : 'text-zinc-400'
+            }">
+            <i data-lucide="${t.icon}" class="w-4 h-4"></i>
+            <span class="truncate max-w-[60px]">${t.label.split(" ")[0]}</span>
+          </button>
+        `).join("");
+      }
+
+      const deskPlayer = document.getElementById("desk-btn-player");
+      const deskCoach = document.getElementById("desk-btn-coach");
       const statusBar = document.getElementById("coach-status-bar");
-      const lockIcon = document.getElementById("desk-coach-lock-icon");
       const mobSub = document.getElementById("mobile-header-subtitle");
       const mobLabel = document.getElementById("mob-mode-label");
-      const mobIcon = document.getElementById("mob-mode-icon");
 
-      if (appMode === "player") {
-        deskPlayerBtn.className = "flex-1 text-xs font-semibold py-2 rounded-lg transition flex items-center justify-center gap-1.5 bg-ucmaroon text-white shadow";
-        deskCoachBtn.className = "flex-1 text-xs font-semibold py-2 rounded-lg transition flex items-center justify-center gap-1.5 text-zinc-400 hover:text-white";
-        mobSub.textContent = "Player Hub • 2027";
-        mobLabel.textContent = coachUnlocked ? "Coach" : "Staff PIN";
-        mobIcon.setAttribute("data-lucide", coachUnlocked ? "shield-check" : "lock");
-      } else {
-        deskPlayerBtn.className = "flex-1 text-xs font-semibold py-2 rounded-lg transition flex items-center justify-center gap-1.5 text-zinc-400 hover:text-white";
-        deskCoachBtn.className = "flex-1 text-xs font-semibold py-2 rounded-lg transition flex items-center justify-center gap-1.5 bg-ucgold text-obsidian-950 font-bold shadow";
-        mobSub.textContent = "Coaching Hub • Staff";
-        mobLabel.textContent = "Player View";
-        mobIcon.setAttribute("data-lucide", "users");
+      if (deskPlayer && deskCoach) {
+        deskPlayer.className = `flex-1 text-xs font-semibold py-2 rounded-lg transition flex items-center justify-center gap-1.5 ${
+          currentMode === "player" ? "bg-ucmaroon text-white" : "text-zinc-400 hover:text-white"
+        }`;
+        deskCoach.className = `flex-1 text-xs font-semibold py-2 rounded-lg transition flex items-center justify-center gap-1.5 ${
+          currentMode === "coach" ? "bg-ucgold text-obsidian-950" : "text-zinc-400 hover:text-white"
+        }`;
       }
-
-      if (coachUnlocked) {
-        statusBar.classList.remove("hidden");
-        lockIcon.setAttribute("data-lucide", "unlock");
-      } else {
-        statusBar.classList.add("hidden");
-        lockIcon.setAttribute("data-lucide", "lock");
-      }
-
-      const items = appMode === "player" ? PLAYER_NAV : COACH_NAV;
-
-      document.getElementById("desktop-nav").innerHTML = items.map(item => {
-        const isActive = activeTab === item.id;
-        return `
-          <button onclick="navigate('${item.id}')"
-            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
-              isActive
-                ? 'bg-ucmaroon/35 text-ucgold-light border border-ucgold/30 shadow-sm'
-                : 'text-zinc-400 hover:text-white hover:bg-obsidian-800 border border-transparent'
-            }">
-            <i data-lucide="${item.icon}" class="w-4 h-4 ${isActive ? 'text-ucgold' : ''}"></i>
-            <span>${item.label}</span>
-          </button>
-        `;
-      }).join("");
-
-      document.getElementById("mobile-bottom-nav").innerHTML = items.map(item => {
-        const isActive = activeTab === item.id;
-        return `
-          <button onclick="navigate('${item.id}')"
-            class="flex flex-col items-center justify-center py-1 px-2 rounded-xl min-w-[60px] transition ${
-              isActive ? 'text-ucgold' : 'text-zinc-500 hover:text-zinc-300'
-            }">
-            <i data-lucide="${item.icon}" class="w-5 h-5 mb-0.5"></i>
-            <span class="text-[10px] font-semibold">${item.shortLabel}</span>
-          </button>
-        `;
-      }).join("");
+      if (statusBar) statusBar.classList.toggle("hidden", currentMode !== "coach");
+      if (mobSub) mobSub.textContent = currentMode === "coach" ? "Coaching Hub • 2027" : "Player Hub • 2027";
+      if (mobLabel) mobLabel.textContent = currentMode === "coach" ? "Player" : "Coach";
     }
 
-    // =========================================================================
-    // MAIN VIEW ROUTER
-    // =========================================================================
-    function render() {
-      renderChrome();
-      const root = document.getElementById("app-content");
-
-      switch (activeTab) {
-        case "home": root.innerHTML = viewPlayerHome(); break;
-        case "attendance": root.innerHTML = viewPlayerAttendance(); break;
-        case "tactics": root.innerHTML = viewTactics(); break;
-        case "video": root.innerHTML = viewVideoHub(); break;
-        case "schedule": root.innerHTML = viewSchedule(); break;
-        case "setpieces": root.innerHTML = viewSetPieces(); break;
-        case "coach-home": root.innerHTML = viewCoachHome(); break;
-        case "coach-attendance": root.innerHTML = viewCoachAttendance(); break;
-        case "coach-selection": root.innerHTML = viewCoachTeamSelection(); break;
-        case "coach-sessions": root.innerHTML = viewCoachSessions(); break;
-        case "coach-scouting": root.innerHTML = viewCoachScouting(); break;
-        case "coach-squad": root.innerHTML = viewCoachSquad(); break;
-        case "coach-links": root.innerHTML = viewCoachLinks(); break;
-        default: root.innerHTML = viewPlayerHome();
-      }
-      lucide.createIcons();
-    }
-
-    // =========================================================================
-    // PLAYER HUB VIEWS (PRE-SEASON REDACTED)
-    // =========================================================================
     function viewPlayerHome() {
-      const f = state.weeklyFocus;
-      const firstXI = f.firstXI || {
-        squadName: "First XI",
-        competition: "Women's Canterbury Premiership",
-        opponent: f.opponent || "Round 4 vs Coastal Spirit",
-        dateTime: f.dateTime || "Sunday • 1:00 PM KO",
-        venue: f.venue || "Ilam Fields (Field 1)",
-        cue: f.cue || ""
-      };
-      const secondXI = f.secondXI || {
-        squadName: "Second XI",
-        competition: "Women's Canterbury Championship",
-        opponent: "Round 4 vs Cashmere Technical Reserves",
-        dateTime: "Sunday • 11:00 AM KO",
-        venue: "Ilam Fields (Field 2)",
-        cue: "Play forward early when the space is on, stay connected defensively, and compete for every second ball."
-      };
-      const latestVideo = state.videos[0];
+      const f1 = state.weeklyFocus?.firstXI || {};
+      const f2 = state.weeklyFocus?.secondXI || {};
+      const nextSessions = (state.attendanceSessions || []).slice(0, 2);
       return `
         <div class="space-y-6 animate-fade">
-          <!-- Dual Squad Weekly Focus Tiles -->
-          <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-            <!-- First XI: Women's Canterbury Premiership -->
-            <div class="banner-gradient rounded-2xl p-4 shadow-xl relative overflow-hidden flex flex-col gap-3">
-              <div class="absolute -right-10 -top-10 w-32 h-32 rounded-full bg-ucgold/10 blur-3xl pointer-events-none"></div>
-              <div class="space-y-2">
-                <div class="flex flex-wrap items-center justify-between gap-1.5">
-                  <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-ucgold/15 text-ucgold-light border border-ucgold/40 px-2 py-0.5 rounded-full">
-                    <i data-lucide="sparkles" class="w-2.5 h-2.5"></i> First XI
-                  </span>
-                  <span class="text-[10px] font-medium text-zinc-300 truncate">${firstXI.competition}</span>
-                </div>
-                <h1 class="text-base sm:text-lg font-black text-white tracking-tight leading-snug">${firstXI.opponent}</h1>
-                <div class="flex flex-col gap-1 text-[11px] text-zinc-200 font-medium">
-                  <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-3 h-3 text-ucgold shrink-0"></i> ${firstXI.dateTime}</span>
-                  <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3 h-3 text-ucgold shrink-0"></i> ${firstXI.venue}</span>
-                </div>
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-black text-white">UCAFC Women's Competitive Squad</h1>
+            <p class="text-xs sm:text-sm text-zinc-400">2027 Season Hub</p>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="banner-gradient rounded-2xl p-4 sm:p-5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-ucgold">First XI • Premiership</span>
+                <span class="text-[11px] text-zinc-300 font-semibold">${f1.dateTime || ""}</span>
               </div>
-              <div class="bg-obsidian-950/75 border border-ucgold/30 rounded-xl p-2.5">
-                <div class="text-[9px] font-bold uppercase tracking-wider text-ucgold mb-0.5 flex items-center gap-1">
-                  <i data-lucide="target" class="w-2.5 h-2.5"></i> Focus
-                </div>
-                <p class="text-[11px] text-zinc-100 leading-snug font-medium line-clamp-3">"${firstXI.cue}"</p>
-              </div>
+              <div class="text-lg font-black text-white">vs ${f1.opponent || "TBD"}</div>
+              <div class="text-xs text-zinc-300">${f1.venue || ""}</div>
+              <div class="bg-obsidian-950/70 border border-ucgold/25 rounded-xl p-3 text-xs text-zinc-200">${f1.cue || ""}</div>
             </div>
-
-            <!-- Second XI: Women's Canterbury Championship -->
-            <div class="banner-gradient rounded-2xl p-4 shadow-xl relative overflow-hidden flex flex-col gap-3">
-              <div class="absolute -right-10 -top-10 w-32 h-32 rounded-full bg-ucmaroon-light/20 blur-3xl pointer-events-none"></div>
-              <div class="space-y-2">
-                <div class="flex flex-wrap items-center justify-between gap-1.5">
-                  <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-ucmaroon/60 text-white border border-ucgold/40 px-2 py-0.5 rounded-full">
-                    <i data-lucide="sparkles" class="w-2.5 h-2.5 text-ucgold"></i> Second XI
-                  </span>
-                  <span class="text-[10px] font-medium text-zinc-300 truncate">${secondXI.competition}</span>
-                </div>
-                <h1 class="text-base sm:text-lg font-black text-white tracking-tight leading-snug">${secondXI.opponent}</h1>
-                <div class="flex flex-col gap-1 text-[11px] text-zinc-200 font-medium">
-                  <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-3 h-3 text-ucgold shrink-0"></i> ${secondXI.dateTime}</span>
-                  <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3 h-3 text-ucgold shrink-0"></i> ${secondXI.venue}</span>
-                </div>
+            <div class="banner-gradient rounded-2xl p-4 sm:p-5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-ucgold">Second XI • Championship</span>
+                <span class="text-[11px] text-zinc-300 font-semibold">${f2.dateTime || ""}</span>
               </div>
-              <div class="bg-obsidian-950/75 border border-ucgold/30 rounded-xl p-2.5">
-                <div class="text-[9px] font-bold uppercase tracking-wider text-ucgold mb-0.5 flex items-center gap-1">
-                  <i data-lucide="target" class="w-2.5 h-2.5"></i> Focus
-                </div>
-                <p class="text-[11px] text-zinc-100 leading-snug font-medium line-clamp-3">"${secondXI.cue}"</p>
-              </div>
+              <div class="text-lg font-black text-white">vs ${f2.opponent || "TBD"}</div>
+              <div class="text-xs text-zinc-300">${f2.venue || ""}</div>
+              <div class="bg-obsidian-950/70 border border-ucgold/25 rounded-xl p-3 text-xs text-zinc-200">${f2.cue || ""}</div>
             </div>
-          </section>
+          </div>
 
-          <!-- Quick Action Cards -->
-          <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <button onclick="navigate('attendance')" class="card-surface rounded-2xl p-4 sm:p-5 text-left group">
-              <div class="w-10 h-10 rounded-xl bg-ucmaroon/30 border border-ucmaroon-light/50 flex items-center justify-center text-ucgold mb-3 group-hover:scale-105 transition">
-                <i data-lucide="clipboard-check" class="w-5 h-5"></i>
-              </div>
-              <div class="text-sm sm:text-base font-bold text-white">Attendance</div>
-              <div class="text-xs text-zinc-400 mt-0.5">${(state.attendanceSessions || []).length} open RSVP sessions</div>
-            </button>
-
-            <button onclick="navigate('tactics')" class="card-surface rounded-2xl p-4 sm:p-5 text-left group">
-              <div class="w-10 h-10 rounded-xl bg-ucmaroon/30 border border-ucmaroon-light/50 flex items-center justify-center text-ucgold mb-3 group-hover:scale-105 transition">
-                <i data-lucide="layout-grid" class="w-5 h-5"></i>
-              </div>
-              <div class="text-sm sm:text-base font-bold text-white">Tactics Board</div>
-              <div class="text-xs text-zinc-400 mt-0.5">Basic 4-3-3 shape</div>
-            </button>
-
-            <button onclick="navigate('video')" class="card-surface rounded-2xl p-4 sm:p-5 text-left group">
-              <div class="w-10 h-10 rounded-xl bg-ucmaroon/30 border border-ucmaroon-light/50 flex items-center justify-center text-ucgold mb-3 group-hover:scale-105 transition">
-                <i data-lucide="play-circle" class="w-5 h-5"></i>
-              </div>
-              <div class="text-sm sm:text-base font-bold text-white">Video Hub</div>
-              <div class="text-xs text-zinc-400 mt-0.5">${state.videos.length} match & clip links</div>
-            </button>
-
-            <button onclick="navigate('setpieces')" class="card-surface rounded-2xl p-4 sm:p-5 text-left group">
-              <div class="w-10 h-10 rounded-xl bg-ucmaroon/30 border border-ucmaroon-light/50 flex items-center justify-center text-ucgold mb-3 group-hover:scale-105 transition">
-                <i data-lucide="flag" class="w-5 h-5"></i>
-              </div>
-              <div class="text-sm sm:text-base font-bold text-white">Set Pieces</div>
-              <div class="text-xs text-zinc-400 mt-0.5">Corners & free kicks</div>
-            </button>
-          </section>
-
-          <!-- Two Column Summary -->
-          <section class="grid lg:grid-cols-2 gap-4">
-            <div class="card-surface rounded-2xl p-5 flex flex-col justify-between gap-4">
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-ucgold">Latest Video</span>
-                  <span class="text-[11px] text-zinc-500">${latestVideo ? latestVideo.date : ''}</span>
-                </div>
-                <h2 class="text-base font-bold text-white">${latestVideo ? latestVideo.title : 'No videos yet'}</h2>
-                <p class="text-xs text-zinc-400 mt-1">${latestVideo ? latestVideo.opponent : ''}</p>
-              </div>
-              <button onclick="navigate('video')" class="inline-flex items-center justify-center gap-2 bg-ucmaroon hover:bg-ucmaroon-light text-white text-xs font-semibold py-2.5 px-4 rounded-xl border border-ucgold/30 transition self-start">
-                <i data-lucide="play-circle" class="w-4 h-4"></i> Open Video Hub
-              </button>
-            </div>
-
+          <div class="grid sm:grid-cols-2 gap-4">
             <div class="card-surface rounded-2xl p-5 space-y-3">
               <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-ucgold">This Week's Training</span>
-                <button onclick="navigate('schedule')" class="text-xs text-ucgold hover:underline font-semibold">Full Schedule</button>
+                <h2 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="calendar" class="w-4 h-4 text-ucgold"></i> Upcoming Training</h2>
+                <button onclick="setTab('schedule')" class="text-[11px] text-ucgold hover:underline font-semibold">View all</button>
               </div>
               <div class="space-y-2">
-                ${(state.attendanceSessions || []).slice(0, 2).map(s => `
-                  <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-obsidian-900 border border-zinc-800/80">
+                ${nextSessions.map(s => `
+                  <div class="bg-obsidian-900 border border-zinc-800 rounded-xl p-3 flex items-center justify-between">
                     <div>
-                      <div class="text-xs font-bold text-white">${s.date} • ${s.title}</div>
-                      <div class="text-[11px] text-zinc-400">${s.time} • ${s.location}</div>
+                      <div class="text-xs font-bold text-white">${s.title}</div>
+                      <div class="text-[11px] text-zinc-400">${s.date} • ${s.location}</div>
                     </div>
-                    <span class="text-[10px] font-semibold text-ucgold-light bg-ucmaroon/30 border border-ucgold/25 px-2 py-0.5 rounded-md shrink-0">${(s.mesocycle || "Cycle").split('•')[0].trim()}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-ucmaroon/30 text-ucgold border border-ucgold/20">${s.cycle}</span>
                   </div>
                 `).join("")}
               </div>
             </div>
-          </section>
+
+            <div class="card-surface rounded-2xl p-5 space-y-3">
+              <h2 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="message-square" class="w-4 h-4 text-ucgold"></i> Staff Notes</h2>
+              <p class="text-xs text-zinc-300 leading-relaxed whitespace-pre-line">${state.coachNotes || "No staff notes posted yet."}</p>
+            </div>
+          </div>
         </div>
       `;
     }
 
-    function setFormation(mode) {
+    function setFormationMode(mode) {
       formationMode = mode;
       render();
     }
 
-    function selectPosition(id) {
-      selectedPosId = id;
-      render();
-    }
-
-    function setVideoFilter(cat) {
-      videoFilter = cat;
-      render();
-    }
-
-    function setSetPieceTab(tab) {
-      setPieceTab = tab;
-      render();
-    }
-
     function viewTactics() {
-      const selected = TACTICAL_POSITIONS.find(p => p.id === selectedPosId) || TACTICAL_POSITIONS[0];
+      const positions = formationMode === "in"
+        ? [
+            { label: "GK", left: 50, top: 88 },
+            { label: "LB", left: 16, top: 68 }, { label: "CB", left: 38, top: 72 }, { label: "CB", left: 62, top: 72 }, { label: "RB", left: 84, top: 68 },
+            { label: "CM", left: 28, top: 48 }, { label: "DM", left: 50, top: 54 }, { label: "CM", left: 72, top: 48 },
+            { label: "LW", left: 18, top: 24 }, { label: "ST", left: 50, top: 18 }, { label: "RW", left: 82, top: 24 }
+          ]
+        : [
+            { label: "GK", left: 50, top: 88 },
+            { label: "LB", left: 20, top: 72 }, { label: "CB", left: 40, top: 74 }, { label: "CB", left: 60, top: 74 }, { label: "RB", left: 80, top: 72 },
+            { label: "LM", left: 22, top: 52 }, { label: "CM", left: 41, top: 54 }, { label: "CM", left: 59, top: 54 }, { label: "RM", left: 78, top: 52 },
+            { label: "ST", left: 40, top: 32 }, { label: "ST", left: 60, top: 32 }
+          ];
       return `
         <div class="space-y-5 animate-fade">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h1 class="text-2xl font-black text-white">Tactics Board</h1>
-              <p class="text-xs sm:text-sm text-zinc-400">Tap any position on the basic 4-3-3 shape to view key responsibilities.</p>
+              <p class="text-xs sm:text-sm text-zinc-400">Core 4-3-3 shape in and out of possession.</p>
             </div>
-            <div class="bg-obsidian-800 p-1 rounded-xl inline-flex items-center gap-1 border border-zinc-800 self-start">
-              <button onclick="setFormation('att')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition ${formationMode === 'att' ? 'bg-ucmaroon text-white shadow' : 'text-zinc-400 hover:text-white'}">
-                In Possession
-              </button>
-              <button onclick="setFormation('def')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition ${formationMode === 'def' ? 'bg-ucgold text-obsidian-950 shadow' : 'text-zinc-400 hover:text-white'}">
-                Out of Possession
-              </button>
+            <div class="bg-obsidian-800 p-1 rounded-xl inline-flex border border-zinc-800 self-start">
+              <button onclick="setFormationMode('in')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${formationMode === 'in' ? 'bg-ucmaroon text-white' : 'text-zinc-400 hover:text-white'}">In Possession</button>
+              <button onclick="setFormationMode('out')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${formationMode === 'out' ? 'bg-ucgold text-obsidian-950' : 'text-zinc-400 hover:text-white'}">Out of Possession</button>
             </div>
           </div>
-
-          <div class="grid lg:grid-cols-5 gap-5 items-start">
-            <div class="lg:col-span-3 card-surface rounded-2xl p-4">
-              <div class="relative w-full aspect-[4/5] max-w-md mx-auto pitch-surface rounded-xl overflow-hidden">
-                <!-- Pitch markings -->
-                <div class="absolute inset-x-0 top-1/2 border-t border-white/25"></div>
-                <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full border border-white/25"></div>
-                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-2/5 h-[14%] border-b border-x border-white/25"></div>
-                <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-2/5 h-[14%] border-t border-x border-white/25"></div>
-
-                ${TACTICAL_POSITIONS.map(pos => {
-                  const coords = formationMode === 'att' ? pos.att : pos.def;
-                  const isActive = pos.id === selected.id;
-                  return `
-                    <button onclick="selectPosition('${pos.id}')"
-                      style="left:${coords.left}%; top:${coords.top}%; transform: translate(-50%, -50%);"
-                      class="player-dot absolute w-10 h-10 sm:w-11 sm:h-11 rounded-full flex flex-col items-center justify-center border-2 font-black text-[11px] leading-none shadow-lg ${
-                        isActive
-                          ? 'active bg-ucgold text-obsidian-950 border-white'
-                          : 'bg-ucmaroon text-white border-ucgold/80'
-                      }">
-                      <span>${pos.number}</span>
-                      <span class="text-[8px] font-bold opacity-90 mt-0.5">${pos.label}</span>
-                    </button>
-                  `;
-                }).join("")}
-              </div>
-            </div>
-
-            <div class="lg:col-span-2 card-surface rounded-2xl p-5 space-y-4">
-              <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-ucmaroon border border-ucgold/60 flex items-center justify-center text-ucgold font-black text-lg">
-                  ${selected.number}
+          <div class="card-surface rounded-2xl p-4 sm:p-6">
+            <div class="relative w-full aspect-[4/5] max-w-md mx-auto pitch-surface rounded-xl overflow-hidden">
+              <div class="absolute inset-x-0 top-1/2 border-t border-white/25"></div>
+              <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full border border-white/25"></div>
+              ${positions.map(p => `
+                <div style="left:${p.left}%; top:${p.top}%; transform: translate(-50%, -50%);"
+                  class="player-dot absolute w-10 h-10 rounded-full bg-ucmaroon border-2 border-ucgold flex items-center justify-center text-[10px] font-black text-white shadow-lg">
+                  ${p.label}
                 </div>
-                <div>
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-ucgold">${formationMode === 'att' ? 'In Possession • 4-3-3' : 'Out of Possession • 4-3-3'}</div>
-                  <h2 class="text-lg font-black text-white">${selected.role.replace(' (Sample)', '')}</h2>
-                </div>
-              </div>
-              <div class="space-y-3">
-                <div class="p-3.5 rounded-xl bg-obsidian-900 border border-zinc-800">
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-1">In Possession</div>
-                  <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">${selected.attacking}</p>
-                </div>
-                <div class="p-3.5 rounded-xl bg-obsidian-900 border border-zinc-800">
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400 mb-1">Out of Possession</div>
-                  <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">${selected.defending}</p>
-                </div>
-              </div>
+              `).join("")}
             </div>
           </div>
         </div>
       `;
     }
 
-    function viewVideoHub() {
-      const categories = ["All", "Full Match VEO", "Attacking Principles", "Defensive Structure"];
-      const filtered = videoFilter === "All"
-        ? state.videos
-        : state.videos.filter(v => v.category === videoFilter);
-
+    function viewVideos() {
+      const cats = ["All", "Full Match VEO", "Attacking Principles", "Defensive Structure"];
+      const filtered = (state.videos || []).filter(v => videoFilter === "All" || v.category === videoFilter);
       return `
         <div class="space-y-5 animate-fade">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h1 class="text-2xl font-black text-white">Video Hub</h1>
-              <p class="text-xs sm:text-sm text-zinc-400">VEO / Hudl match replays, clips, and analysis links.</p>
+              <p class="text-xs sm:text-sm text-zinc-400">Match replays and tactical clips.</p>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              ${categories.map(cat => `
-                <button onclick="setVideoFilter('${cat}')"
-                  class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                    videoFilter === cat
-                      ? 'bg-ucmaroon text-white border-ucgold/60'
-                      : 'bg-obsidian-800 text-zinc-400 border-zinc-800 hover:text-white'
-                  }">
-                  ${cat}
-                </button>
+              ${cats.map(c => `
+                <button onclick="videoFilter='${c}'; render();" class="px-3 py-1.5 rounded-lg text-[11px] font-bold border transition ${videoFilter === c ? 'bg-ucgold text-obsidian-950 border-ucgold' : 'bg-obsidian-900 text-zinc-400 border-zinc-800 hover:text-white'}">${c}</button>
               `).join("")}
             </div>
           </div>
-
-          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="grid sm:grid-cols-2 gap-4">
             ${filtered.map(v => `
-              <div class="card-surface rounded-2xl p-5 flex flex-col justify-between gap-4">
-                <div>
-                  <div class="flex items-center justify-between gap-2 mb-2.5">
-                    <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-ucmaroon/30 text-ucgold-light border border-ucgold/30">${v.category}</span>
-                    <span class="text-[11px] text-zinc-500">${v.date}</span>
-                  </div>
-                  <h2 class="text-base font-bold text-white leading-snug">${v.title}</h2>
-                  <p class="text-xs text-zinc-400 mt-1">${v.opponent}</p>
+              <a href="${v.url}" target="_blank" rel="noopener" class="card-surface rounded-2xl p-4 block hover:border-ucgold/50 transition">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-ucgold mb-1">${v.category}</div>
+                <div class="text-sm font-bold text-white">${v.title}</div>
+                <div class="text-xs text-zinc-400 mt-1">${v.opponent} • ${v.date}</div>
+              </a>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function viewSetPieces() {
+      const sp = state.setPieces || { attackingCorners: [], defendingCorners: [], freeKicks: [] };
+      const card = (title, items) => `
+        <div class="card-surface rounded-2xl p-5 space-y-3">
+          <h2 class="text-sm font-bold text-ucgold">${title}</h2>
+          <ul class="space-y-2 text-xs text-zinc-300 list-disc pl-4">
+            ${(items || []).map(i => `<li>${i}</li>`).join("")}
+          </ul>
+        </div>
+      `;
+      return `
+        <div class="space-y-5 animate-fade">
+          <div>
+            <h1 class="text-2xl font-black text-white">Set Pieces</h1>
+            <p class="text-xs sm:text-sm text-zinc-400">Attacking and defending routines.</p>
+          </div>
+          <div class="grid md:grid-cols-3 gap-4">
+            ${card("Attacking Corners", sp.attackingCorners)}
+            ${card("Defending Corners", sp.defendingCorners)}
+            ${card("Free Kicks", sp.freeKicks)}
+          </div>
+        </div>
+      `;
+    }
+
+    function viewSchedule() {
+      const groups = {};
+      (state.attendanceSessions || []).forEach(s => {
+        const c = s.cycle || "Mesocycle 1";
+        if (!groups[c]) groups[c] = [];
+        groups[c].push(s);
+      });
+      return `
+        <div class="space-y-5 animate-fade">
+          <div>
+            <h1 class="text-2xl font-black text-white">Training Schedule</h1>
+            <p class="text-xs sm:text-sm text-zinc-400">Linked directly to attendance sessions by mesocycle.</p>
+          </div>
+          <div class="space-y-4">
+            ${Object.entries(groups).map(([cycle, sessions]) => `
+              <div class="card-surface rounded-2xl p-5 space-y-3">
+                <h2 class="text-sm font-bold text-ucgold">${cycle}</h2>
+                <div class="grid sm:grid-cols-2 gap-3">
+                  ${sessions.map(s => `
+                    <div class="bg-obsidian-900 border border-zinc-800 rounded-xl p-3.5">
+                      <div class="text-xs font-bold text-white">${s.title}</div>
+                      <div class="text-[11px] text-zinc-400 mt-1">${s.date} • ${s.location}</div>
+                    </div>
+                  `).join("")}
                 </div>
-                <a href="${v.url}" target="_blank" rel="noopener noreferrer"
-                  class="inline-flex items-center justify-center gap-2 bg-ucmaroon hover:bg-ucmaroon-light text-white text-xs font-semibold py-2.5 px-4 rounded-xl border border-ucgold/30 transition">
-                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Open Video Link
-                </a>
               </div>
             `).join("")}
           </div>
@@ -1140,959 +745,532 @@
       `;
     }
 
-    function getSortedRoster() {
-      const list = Array.isArray(state.roster) && state.roster.length
-        ? state.roster
-        : (state.squad || []).map(p => p.name);
-      return [...new Set(list.map(n => n.trim()).filter(Boolean))].sort((a, b) =>
-        a.localeCompare(b, undefined, { sensitivity: "base" })
-      );
-    }
-
-    function getActiveAttendanceSession() {
-      const sessions = state.attendanceSessions || [];
-      if (!sessions.length) return null;
-      const found = sessions.find(s => s.id === selectedAttSessionId);
-      if (found) return found;
-      selectedAttSessionId = sessions[0].id;
-      return sessions[0];
-    }
-
-    function selectAttendanceSession(id) {
-      selectedAttSessionId = id;
+    function cycleAttendanceStatus(sessionId, playerName) {
+      if (currentMode !== "coach") return;
+      const s = (state.attendanceSessions || []).find(x => x.id === sessionId);
+      if (!s) return;
+      if (!s.records) s.records = {};
+      const order = ["", "P", "L", "A", "E"];
+      const cur = s.records[playerName] || "";
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      s.records[playerName] = next;
+      saveState();
       render();
     }
 
-    function updateAttendanceRecord(sessionId, playerName, field, value) {
-      const session = (state.attendanceSessions || []).find(s => s.id === sessionId);
-      if (!session) return;
-      if (!session.records) session.records = {};
-      if (!session.records[playerName]) session.records[playerName] = { status: "", note: "" };
-      session.records[playerName][field] = value;
-      saveState();
-      if (field === "status") {
-        render();
-      }
-      showToast(`${playerName} updated.`, "success");
-    }
-
-    function viewPlayerAttendance() {
-      const sessions = state.attendanceSessions || [];
-      const active = getActiveAttendanceSession();
-      const roster = getSortedRoster();
-
-      // Group sessions by mesocycle for clean navigation
-      const groups = {};
-      sessions.forEach(s => {
-        const key = s.mesocycle || "Season Sessions";
-        if (!groups[key]) groups[key] = [];
-        groups[key].push(s);
-      });
-
-      const recs = (active && active.records) ? active.records : {};
-      const attending = roster.filter(n => recs[n]?.status === "Attending").length;
-      const maybe = roster.filter(n => recs[n]?.status === "Maybe").length;
-      const out = roster.filter(n => recs[n]?.status === "Not Attending").length;
-      const pending = roster.length - attending - maybe - out;
-
-      return `
-        <div class="space-y-5 animate-fade">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-            <div>
-              <h1 class="text-2xl font-black text-white">Season Attendance</h1>
-              <p class="text-xs sm:text-sm text-zinc-400">Pick a session across the mesocycle and update your row directly.</p>
-            </div>
-            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/30 self-start sm:self-auto">
-              Permanent A–Z Roster
-            </span>
-          </div>
-
-          ${!active ? `
-            <div class="card-surface rounded-2xl p-8 text-center text-sm text-zinc-400">
-              No attendance sessions scheduled yet.
-            </div>
-          ` : `
-            <!-- Compact Mesocycle Session Switcher -->
-            <div class="card-surface rounded-2xl p-4 space-y-3">
-              ${Object.entries(groups).map(([meso, list]) => `
-                <div>
-                  <div class="text-[10px] font-extrabold uppercase tracking-wider text-ucgold mb-2">${meso}</div>
-                  <div class="flex gap-2 overflow-x-auto pb-1">
-                    ${list.map(s => {
-                      const isSel = s.id === active.id;
-                      const shortDate = s.date ? s.date.slice(5) : "";
-                      return `
-                        <button onclick="selectAttendanceSession('${s.id}')"
-                          class="shrink-0 text-left px-3 py-2 rounded-xl border text-xs transition ${
-                            isSel
-                              ? 'bg-ucmaroon/45 border-ucgold text-white shadow'
-                              : 'bg-obsidian-900 border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700'
-                          }">
-                          <div class="font-bold whitespace-nowrap">${shortDate} • ${s.title}</div>
-                          <div class="text-[10px] ${isSel ? 'text-ucgold-light' : 'text-zinc-500'} whitespace-nowrap">${s.time}</div>
-                        </button>
-                      `;
-                    }).join("")}
-                  </div>
-                </div>
-              `).join("")}
-            </div>
-
-            <!-- Active Session Header & Permanent Roster Table -->
-            <div class="card-surface rounded-2xl overflow-hidden">
-              <div class="p-4 sm:p-5 border-b border-zinc-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div>
-                  <div class="text-[11px] font-bold uppercase tracking-wider text-ucgold">${active.mesocycle || "Session"} • ${active.date} • ${active.time}</div>
-                  <h2 class="text-lg font-black text-white mt-0.5">${active.title}</h2>
-                  <p class="text-xs text-zinc-400 mt-0.5">${active.location}${active.notes ? " — " + active.notes : ""}</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold shrink-0">
-                  <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">${attending} In</span>
-                  <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30">${maybe} Maybe</span>
-                  <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30">${out} Out</span>
-                  <span class="px-2.5 py-1 rounded-lg bg-obsidian-900 text-zinc-400 border border-zinc-700">${pending} —</span>
-                </div>
-              </div>
-
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs sm:text-sm">
-                  <thead>
-                    <tr class="text-[11px] text-zinc-400 uppercase border-b border-zinc-800 bg-obsidian-900/70">
-                      <th class="py-3 px-4 font-semibold w-1/3">Player (A–Z)</th>
-                      <th class="py-3 px-3 font-semibold w-44">Status</th>
-                      <th class="py-3 px-4 font-semibold">Notes</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-zinc-800/70">
-                    ${roster.map(name => {
-                      const rec = recs[name] || { status: "", note: "" };
-                      const safeName = name.replace(/'/g, "\\'");
-                      const selectStyle = rec.status === "Attending"
-                        ? "border-emerald-500/50 text-emerald-300 bg-emerald-500/10"
-                        : rec.status === "Maybe"
-                          ? "border-amber-500/50 text-amber-300 bg-amber-500/10"
-                          : rec.status === "Not Attending"
-                            ? "border-rose-500/50 text-rose-300 bg-rose-500/10"
-                            : "border-zinc-700 text-zinc-300 bg-obsidian-950";
-                      return `
-                        <tr class="hover:bg-obsidian-800/40 transition">
-                          <td class="py-2.5 px-4 font-bold text-white whitespace-nowrap">${name}</td>
-                          <td class="py-2 px-3">
-                            <select onchange="updateAttendanceRecord('${active.id}', '${safeName}', 'status', this.value)"
-                              class="w-full rounded-lg border px-2.5 py-1.5 text-xs font-bold outline-none transition ${selectStyle}">
-                              <option value="" ${rec.status === "" ? "selected" : ""}>— Not Logged</option>
-                              <option value="Attending" ${rec.status === "Attending" ? "selected" : ""}>Attending</option>
-                              <option value="Maybe" ${rec.status === "Maybe" ? "selected" : ""}>Late / Maybe</option>
-                              <option value="Not Attending" ${rec.status === "Not Attending" ? "selected" : ""}>Not Attending</option>
-                            </select>
-                          </td>
-                          <td class="py-2 px-4">
-                            <input type="text" value="${(rec.note || "").replace(/"/g, '&quot;')}"
-                              placeholder="Add note..."
-                              onchange="updateAttendanceRecord('${active.id}', '${safeName}', 'note', this.value)"
-                              class="w-full bg-obsidian-950/70 border border-zinc-800 focus:border-ucgold rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-600 outline-none"/>
-                          </td>
-                        </tr>
-                      `;
-                    }).join("")}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          `}
-        </div>
-      `;
-    }
-
-    function viewCoachAttendance() {
-      const sessions = state.attendanceSessions || [];
-      const active = getActiveAttendanceSession();
-      const roster = getSortedRoster();
-      const rosterText = roster.join("\n");
-
-      return `
-        <div class="space-y-6 animate-fade">
-          <div>
-            <h1 class="text-2xl font-black text-white">Mesocycle Attendance Manager</h1>
-            <p class="text-xs sm:text-sm text-zinc-400">Manage your permanent squad list and plan sessions weeks in advance.</p>
-          </div>
-
-          <div class="grid lg:grid-cols-2 gap-4">
-            <!-- Permanent Roster Editor -->
-            <form onsubmit="saveRosterList(event)" class="card-surface rounded-2xl p-5 space-y-3">
-              <h2 class="text-base font-bold text-white flex items-center gap-2">
-                <i data-lucide="users" class="w-4 h-4 text-ucgold"></i> Permanent Squad List (1 per line)
-              </h2>
-              <p class="text-xs text-zinc-400">Paste your full list of names here. It stays permanently sorted A–Z on every session.</p>
-              <textarea id="roster-textarea" rows="5" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl p-3 text-xs text-white outline-none font-medium">${rosterText}</textarea>
-              <button type="submit" class="bg-ucmaroon hover:bg-ucmaroon-light text-white font-semibold py-2 px-4 rounded-xl text-xs border border-ucgold/30 transition">
-                Save Roster List
-              </button>
-            </form>
-
-            <!-- Create New Mesocycle Session -->
-            <form onsubmit="createAttendanceSession(event)" class="card-surface rounded-2xl p-5 space-y-3">
-              <h2 class="text-base font-bold text-white flex items-center gap-2">
-                <i data-lucide="plus-circle" class="w-4 h-4 text-ucgold"></i> Add Session to Mesocycle
-              </h2>
-              <div class="grid sm:grid-cols-2 gap-2.5">
-                <input id="att-meso" required value="Mesocycle 1 • Pre-Season" placeholder="Mesocycle name" class="sm:col-span-2 w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-xs text-white outline-none"/>
-                <input id="att-title" required placeholder="Session title" class="sm:col-span-2 w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-xs text-white outline-none"/>
-                <input id="att-date" type="date" required class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-xs text-white outline-none"/>
-                <input id="att-time" required placeholder="e.g. 6:30–8:00 PM" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-xs text-white outline-none"/>
-                <input id="att-loc" required value="Ilam Fields" placeholder="Location" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-xs text-white outline-none"/>
-                <input id="att-notes" placeholder="Notes / Kit" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-xs text-white outline-none"/>
-              </div>
-              <button type="submit" class="bg-ucgold hover:bg-ucgold-light text-obsidian-950 font-bold py-2 px-4 rounded-xl text-xs transition shadow">
-                Add Session
-              </button>
-            </form>
-          </div>
-
-          <!-- Mesocycle Overview Strip -->
-          <div class="card-surface rounded-2xl p-4 space-y-3">
-            <div class="text-xs font-bold uppercase tracking-wider text-ucgold">Season / Mesocycle Overview</div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs">
-                <thead>
-                  <tr class="text-zinc-500 uppercase border-b border-zinc-800">
-                    <th class="py-2 pr-3 font-semibold">Date</th>
-                    <th class="py-2 pr-3 font-semibold">Mesocycle</th>
-                    <th class="py-2 pr-3 font-semibold">Session</th>
-                    <th class="py-2 pr-3 font-semibold">In / Maybe / Out</th>
-                    <th class="py-2 text-right font-semibold">Actions</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-zinc-800/70">
-                  ${sessions.map(s => {
-                    const recs = s.records || {};
-                    const att = roster.filter(n => recs[n]?.status === "Attending").length;
-                    const may = roster.filter(n => recs[n]?.status === "Maybe").length;
-                    const out = roster.filter(n => recs[n]?.status === "Not Attending").length;
-                    const isSel = active && active.id === s.id;
-                    return `
-                      <tr class="${isSel ? 'bg-ucmaroon/20' : 'hover:bg-obsidian-800/40'} transition">
-                        <td class="py-2.5 pr-3 font-semibold text-zinc-300 whitespace-nowrap">${s.date}</td>
-                        <td class="py-2.5 pr-3 text-zinc-400 whitespace-nowrap">${s.mesocycle || "—"}</td>
-                        <td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">${s.title}</td>
-                        <td class="py-2.5 pr-3 whitespace-nowrap font-bold">
-                          <span class="text-emerald-400">${att}</span> / <span class="text-amber-400">${may}</span> / <span class="text-rose-400">${out}</span>
-                        </td>
-                        <td class="py-2.5 text-right whitespace-nowrap space-x-2">
-                          <button onclick="selectAttendanceSession('${s.id}')" class="text-ucgold hover:underline font-semibold">View</button>
-                          <button onclick="deleteAttendanceSession('${s.id}')" class="text-zinc-500 hover:text-red-400 font-semibold">Delete</button>
-                        </td>
-                      </tr>
-                    `;
-                  }).join("")}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          ${active ? `
-            <div class="card-surface rounded-2xl overflow-hidden">
-              <div class="p-4 border-b border-zinc-800 flex items-center justify-between">
-                <div>
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-ucgold">Selected Session • ${active.date}</div>
-                  <h3 class="text-base font-black text-white">${active.title}</h3>
-                </div>
-                <span class="text-[11px] text-zinc-400">Sorted A–Z</span>
-              </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                  <thead>
-                    <tr class="text-zinc-500 uppercase border-b border-zinc-800 bg-obsidian-900/60">
-                      <th class="py-2.5 px-4 font-semibold w-1/3">Player</th>
-                      <th class="py-2.5 px-3 font-semibold w-44">Status</th>
-                      <th class="py-2.5 px-4 font-semibold">Notes</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-zinc-800/70">
-                    ${roster.map(name => {
-                      const rec = (active.records && active.records[name]) ? active.records[name] : { status: "", note: "" };
-                      const safeName = name.replace(/'/g, "\\'");
-                      const selectStyle = rec.status === "Attending"
-                        ? "border-emerald-500/50 text-emerald-300 bg-emerald-500/10"
-                        : rec.status === "Maybe"
-                          ? "border-amber-500/50 text-amber-300 bg-amber-500/10"
-                          : rec.status === "Not Attending"
-                            ? "border-rose-500/50 text-rose-300 bg-rose-500/10"
-                            : "border-zinc-700 text-zinc-300 bg-obsidian-950";
-                      return `
-                        <tr class="hover:bg-obsidian-800/40 transition">
-                          <td class="py-2 px-4 font-bold text-white whitespace-nowrap">${name}</td>
-                          <td class="py-1.5 px-3">
-                            <select onchange="updateAttendanceRecord('${active.id}', '${safeName}', 'status', this.value)"
-                              class="w-full rounded-lg border px-2 py-1 text-xs font-bold outline-none transition ${selectStyle}">
-                              <option value="" ${rec.status === "" ? "selected" : ""}>— Not Logged</option>
-                              <option value="Attending" ${rec.status === "Attending" ? "selected" : ""}>Attending</option>
-                              <option value="Maybe" ${rec.status === "Maybe" ? "selected" : ""}>Late / Maybe</option>
-                              <option value="Not Attending" ${rec.status === "Not Attending" ? "selected" : ""}>Not Attending</option>
-                            </select>
-                          </td>
-                          <td class="py-1.5 px-4">
-                            <input type="text" value="${(rec.note || "").replace(/"/g, '&quot;')}"
-                              placeholder="Add note..."
-                              onchange="updateAttendanceRecord('${active.id}', '${safeName}', 'note', this.value)"
-                              class="w-full bg-obsidian-950/70 border border-zinc-800 focus:border-ucgold rounded-lg px-2 py-1 text-xs text-zinc-200 placeholder-zinc-600 outline-none"/>
-                          </td>
-                        </tr>
-                      `;
-                    }).join("")}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          ` : ""}
-        </div>
-      `;
-    }
-
-    function saveRosterList(e) {
+    function addAttendanceSession(e) {
       e.preventDefault();
-      const raw = document.getElementById("roster-textarea").value;
-      const names = raw.split(/\n|,/).map(n => n.trim()).filter(Boolean);
-      state.roster = [...new Set(names)].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
-      saveState();
-      showToast(`Saved ${state.roster.length} players (A–Z).`, "success");
-      render();
-    }
-
-    function createAttendanceSession(e) {
-      e.preventDefault();
-      if (!state.attendanceSessions) state.attendanceSessions = [];
-      const newSession = {
+      state.attendanceSessions.push({
         id: "att" + Date.now(),
-        mesocycle: document.getElementById("att-meso").value.trim(),
+        cycle: document.getElementById("att-cycle").value.trim() || "Mesocycle 1",
+        date: document.getElementById("att-date").value.trim(),
         title: document.getElementById("att-title").value.trim(),
-        date: document.getElementById("att-date").value,
-        time: document.getElementById("att-time").value.trim(),
-        location: document.getElementById("att-loc").value.trim(),
-        notes: document.getElementById("att-notes").value.trim(),
+        location: document.getElementById("att-loc").value.trim() || "Ilam #1",
         records: {}
-      };
-      state.attendanceSessions.push(newSession);
-      selectedAttSessionId = newSession.id;
-      saveState();
-      showToast("Session added to mesocycle!", "success");
-      render();
-    }
-
-    function deleteAttendanceSession(id) {
-      if (!state.attendanceSessions) return;
-      state.attendanceSessions = state.attendanceSessions.filter(s => s.id !== id);
-      if (selectedAttSessionId === id) {
-        selectedAttSessionId = state.attendanceSessions[0]?.id || null;
-      }
-      saveState();
-      showToast("Attendance session deleted.", "info");
-      render();
-    }
-
-    // =========================================================================
-    // TRAINING SCHEDULE, SET PIECES & COACH HUB VIEWS
-    // =========================================================================
-    function viewSchedule() {
-      const sessions = state.attendanceSessions || [];
-      const groups = {};
-      sessions.forEach(s => {
-        const key = s.mesocycle || "Season Sessions";
-        if (!groups[key]) groups[key] = [];
-        groups[key].push(s);
       });
-
-      return `
-        <div class="space-y-6 animate-fade">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-            <div>
-              <h1 class="text-2xl font-black text-white">Training & Match Schedule</h1>
-              <p class="text-xs sm:text-sm text-zinc-400">Synced directly with Attendance — grouped by mesocycle.</p>
-            </div>
-            <button onclick="navigate('attendance')" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl bg-ucmaroon/35 text-ucgold-light border border-ucgold/30 hover:bg-ucmaroon/55 transition self-start sm:self-auto">
-              <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i> Log Attendance
-            </button>
-          </div>
-
-          ${!sessions.length ? `
-            <div class="card-surface rounded-2xl p-8 text-center text-sm text-zinc-400">
-              No sessions scheduled yet.
-            </div>
-          ` : Object.entries(groups).map(([meso, list]) => `
-            <div class="space-y-3">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-ucgold flex items-center gap-2">
-                <i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${meso}
-              </div>
-              <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                ${list.map(s => `
-                  <div class="card-surface rounded-2xl p-5 flex flex-col justify-between space-y-4">
-                    <div>
-                      <div class="flex items-center justify-between gap-2 mb-3">
-                        <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-ucmaroon/35 text-ucgold-light border border-ucgold/30">${s.date}</span>
-                        <span class="text-[11px] font-medium text-zinc-400 flex items-center gap-1">
-                          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-ucgold"></i> ${s.location.split('(')[0].trim()}
-                        </span>
-                      </div>
-                      <h2 class="text-base font-bold text-white leading-snug">${s.title}</h2>
-                      <div class="flex items-center gap-1.5 text-xs text-ucgold mt-2 font-medium">
-                        <i data-lucide="clock" class="w-3.5 h-3.5"></i> ${s.time}
-                      </div>
-                      ${s.notes ? `<p class="text-xs text-zinc-400 mt-3 leading-relaxed">${s.notes}</p>` : ''}
-                    </div>
-                    <div class="pt-3 border-t border-zinc-800 flex items-center justify-between text-[11px]">
-                      <span class="text-zinc-500">${s.location}</span>
-                      <button onclick="selectAttendanceSession('${s.id}'); navigate('attendance');" class="text-ucgold hover:underline font-semibold">RSVP →</button>
-                    </div>
-                  </div>
-                `).join("")}
-              </div>
-            </div>
-          `).join("")}
-        </div>
-      `;
+      saveState();
+      showToast("Session added!", "success");
+      render();
     }
 
-    function viewSetPieces() {
-      const tabs = [
-        { id: "att-corners", label: "Attacking Corners" },
-        { id: "def-corners", label: "Defending Corners" },
-        { id: "free-kicks", label: "Free Kicks" }
-      ];
-      const content = {
-        "att-corners": {
-          title: "Attacking Corners — Core Roles",
-          points: [
-            "Front-post runner attacks the near edge of the 6-yard box aggressively.",
-            "Central runners stagger starting positions to attack the penalty spot and far post.",
-            "Edge-of-box player holds for second balls and shoots or recycles possession.",
-            "Two defenders stay back in rest-defense to protect against the counter-attack."
-          ]
-        },
-        "def-corners": {
-          title: "Defending Corners — Core Roles",
-          points: [
-            "Zonal protectors guard the 6-yard box and react first to the drop zone.",
-            "Player-markers stay goal-side, arms length, watching both opponent and ball.",
-            "Near-post defender clears low driven deliveries early.",
-            "One wide player holds higher up the pitch as the transition outlet."
-          ]
-        },
-        "free-kicks": {
-          title: "Free Kicks & Restarts",
-          points: [
-            "Attacking wide free kicks: hold the defensive line and time curved runs from onside.",
-            "Defending wide free kicks: compact line at the edge of the box, drop as the ball is struck.",
-            "Always switch on quickly for short restarts and communicate who is on the ball."
-          ]
-        }
-      }[setPieceTab];
-
+    function viewAttendance() {
+      const roster = getSortedRoster();
+      const allSessions = state.attendanceSessions || [];
+      const cycles = ["All", ...new Set(allSessions.map(s => s.cycle || "Mesocycle 1"))];
+      if (!cycles.includes(attendanceCycleFilter)) attendanceCycleFilter = "All";
+      const sessions = attendanceCycleFilter === "All"
+        ? allSessions
+        : allSessions.filter(s => (s.cycle || "Mesocycle 1") === attendanceCycleFilter);
+      const badgeClass = (v) => v === "P" ? "bg-emerald-600/30 text-emerald-300 border-emerald-500/40"
+        : v === "L" ? "bg-amber-600/30 text-amber-300 border-amber-500/40"
+        : v === "A" ? "bg-rose-600/30 text-rose-300 border-rose-500/40"
+        : v === "E" ? "bg-sky-600/30 text-sky-300 border-sky-500/40"
+        : "bg-obsidian-900 text-zinc-500 border-zinc-800";
       return `
         <div class="space-y-5 animate-fade">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h1 class="text-2xl font-black text-white">Set Pieces</h1>
-              <p class="text-xs sm:text-sm text-zinc-400">Core roles for attacking and defending corners and free kicks.</p>
+              <h1 class="text-2xl font-black text-white">Attendance Matrix</h1>
+              <p class="text-xs sm:text-sm text-zinc-400">${currentMode === "coach" ? "Click any cell to cycle: Present (P), Late (L), Absent (A), Excused (E)." : "Season attendance record (A–Z)."}</p>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              ${tabs.map(t => `
-                <button onclick="setSetPieceTab('${t.id}')"
-                  class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                    setPieceTab === t.id
-                      ? 'bg-ucmaroon text-white border-ucgold/60'
-                      : 'bg-obsidian-800 text-zinc-400 border-zinc-800 hover:text-white'
-                  }">
-                  ${t.label}
-                </button>
+              ${cycles.map(c => `
+                <button onclick="attendanceCycleFilter='${c.replace(/'/g, "\\'")}'; render();"
+                  class="px-3 py-1.5 rounded-lg text-[11px] font-bold border transition ${
+                    attendanceCycleFilter === c
+                      ? 'bg-ucgold text-obsidian-950 border-ucgold'
+                      : 'bg-obsidian-900 text-zinc-400 border-zinc-800 hover:text-white'
+                  }">${c}</button>
               `).join("")}
             </div>
           </div>
-
-          <div class="card-surface rounded-2xl p-6 space-y-4">
-            <h2 class="text-lg font-black text-white flex items-center gap-2">
-              <i data-lucide="flag" class="w-5 h-5 text-ucgold"></i> ${content.title}
-            </h2>
-            <ul class="space-y-2.5">
-              ${content.points.map(pt => `
-                <li class="flex items-start gap-2.5 text-sm text-zinc-200 bg-obsidian-900 border border-zinc-800/80 rounded-xl p-3.5">
-                  <span class="w-2 h-2 rounded-full bg-ucgold mt-1.5 shrink-0"></span>
-                  <span>${pt}</span>
-                </li>
-              `).join("")}
-            </ul>
+          ${currentMode === "coach" ? `
+            <form onsubmit="addAttendanceSession(event)" class="card-surface rounded-2xl p-4 grid sm:grid-cols-5 gap-2.5">
+              <input id="att-cycle" placeholder="Mesocycle 2" class="bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
+              <input id="att-date" required placeholder="Tue 6:00 PM" class="bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
+              <input id="att-title" required placeholder="Session Title" class="bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
+              <input id="att-loc" placeholder="Ilam #1" class="bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
+              <button type="submit" class="bg-ucgold hover:bg-ucgold-light text-obsidian-950 font-bold text-xs rounded-xl py-2 transition">Add Session</button>
+            </form>
+          ` : ""}
+          <div class="card-surface rounded-2xl overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-zinc-800 text-zinc-400">
+                  <th class="p-3 font-bold sticky left-0 bg-obsidian-800">Player</th>
+                  ${sessions.map(s => `<th class="p-3 text-center whitespace-nowrap"><div class="text-ucgold text-[10px]">${s.cycle}</div><div class="text-white">${s.date}</div></th>`).join("")}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-800/70">
+                ${roster.map(p => `
+                  <tr>
+                    <td class="p-3 font-semibold text-white whitespace-nowrap sticky left-0 bg-obsidian-800">${p}</td>
+                    ${sessions.map(s => {
+                      const val = (s.records && s.records[p]) || "";
+                      return `<td class="p-2 text-center">
+                        <button onclick="cycleAttendanceStatus('${s.id}', '${p.replace(/'/g, "\\'")}')"
+                          class="w-8 h-8 rounded-lg border font-bold text-[11px] transition ${badgeClass(val)} ${currentMode === 'coach' ? 'cursor-pointer hover:scale-105' : 'cursor-default'}">
+                          ${val || "-"}
+                        </button>
+                      </td>`;
+                    }).join("")}
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
           </div>
         </div>
       `;
-    }
-
-    function viewCoachHome() {
-      const f = state.weeklyFocus;
-      const firstXI = f.firstXI || {
-        competition: "Women's Canterbury Premiership",
-        opponent: f.opponent || "",
-        dateTime: f.dateTime || "",
-        venue: f.venue || "",
-        cue: f.cue || ""
-      };
-      const secondXI = f.secondXI || {
-        competition: "Women's Canterbury Championship",
-        opponent: "",
-        dateTime: "",
-        venue: "",
-        cue: ""
-      };
-      return `
-        <div class="space-y-6 animate-fade">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h1 class="text-2xl font-black text-white">Coaching Dashboard</h1>
-              <p class="text-xs sm:text-sm text-zinc-400">Update the Weekly Focus banners for both the First XI and Second XI.</p>
-            </div>
-          </div>
-
-          <form onsubmit="saveWeeklyFocus(event)" class="space-y-4">
-            <div class="grid lg:grid-cols-2 gap-4">
-              <!-- First XI Editor -->
-              <div class="card-surface rounded-2xl p-5 space-y-3">
-                <div class="flex items-center justify-between">
-                  <h2 class="text-base font-bold text-white flex items-center gap-2">
-                    <i data-lucide="sparkles" class="w-4 h-4 text-ucgold"></i> First XI Focus
-                  </h2>
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-ucgold">Premiership</span>
-                </div>
-                <div class="space-y-2.5">
-                  <div>
-                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Opponent / Event</label>
-                    <input id="wf1-opp" required value="${firstXI.opponent}" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
-                  </div>
-                  <div class="grid sm:grid-cols-2 gap-2.5">
-                    <div>
-                      <label class="block text-xs font-semibold text-zinc-300 mb-1">Date & Time</label>
-                      <input id="wf1-dt" required value="${firstXI.dateTime}" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
-                    </div>
-                    <div>
-                      <label class="block text-xs font-semibold text-zinc-300 mb-1">Venue</label>
-                      <input id="wf1-venue" required value="${firstXI.venue}" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
-                    </div>
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Weekly Tactical Cue</label>
-                    <textarea id="wf1-cue" rows="2" required class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none">${firstXI.cue}</textarea>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Second XI Editor -->
-              <div class="card-surface rounded-2xl p-5 space-y-3">
-                <div class="flex items-center justify-between">
-                  <h2 class="text-base font-bold text-white flex items-center gap-2">
-                    <i data-lucide="sparkles" class="w-4 h-4 text-ucgold"></i> Second XI Focus
-                  </h2>
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Championship</span>
-                </div>
-                <div class="space-y-2.5">
-                  <div>
-                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Opponent / Event</label>
-                    <input id="wf2-opp" required value="${secondXI.opponent}" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
-                  </div>
-                  <div class="grid sm:grid-cols-2 gap-2.5">
-                    <div>
-                      <label class="block text-xs font-semibold text-zinc-300 mb-1">Date & Time</label>
-                      <input id="wf2-dt" required value="${secondXI.dateTime}" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
-                    </div>
-                    <div>
-                      <label class="block text-xs font-semibold text-zinc-300 mb-1">Venue</label>
-                      <input id="wf2-venue" required value="${secondXI.venue}" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
-                    </div>
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Weekly Tactical Cue</label>
-                    <textarea id="wf2-cue" rows="2" required class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none">${secondXI.cue}</textarea>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <button type="submit" class="bg-ucgold hover:bg-ucgold-light text-obsidian-950 font-bold py-2.5 px-5 rounded-xl text-sm transition shadow">
-              Save Both Focus Banners
-            </button>
-          </form>
-
-          <form onsubmit="saveCoachNotes(event)" class="card-surface rounded-2xl p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="text-base font-bold text-white flex items-center gap-2">
-                <i data-lucide="file-text" class="w-4 h-4 text-ucgold"></i> Staff Notes
-              </h2>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Editable</span>
-            </div>
-            <textarea id="coach-notes-input" rows="3" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl p-3 text-sm text-zinc-200 outline-none">${state.coachNotes || ""}</textarea>
-            <button type="submit" class="bg-ucmaroon hover:bg-ucmaroon-light text-white font-semibold py-2 px-4 rounded-xl text-xs border border-ucgold/30 transition">
-              Save Staff Notes
-            </button>
-          </form>
-        </div>
-      `;
-    }
-
-    function saveCoachNotes(e) {
-      e.preventDefault();
-      state.coachNotes = document.getElementById("coach-notes-input").value.trim();
-      saveState();
-      showToast("Staff notes saved!", "success");
     }
 
     function saveWeeklyFocus(e) {
       e.preventDefault();
       state.weeklyFocus = {
         firstXI: {
-          squadName: "First XI",
-          competition: "Women's Canterbury Premiership",
           opponent: document.getElementById("wf1-opp").value.trim(),
           dateTime: document.getElementById("wf1-dt").value.trim(),
-          venue: document.getElementById("wf1-venue").value.trim(),
+          venue: document.getElementById("wf1-ven").value.trim(),
           cue: document.getElementById("wf1-cue").value.trim()
         },
         secondXI: {
-          squadName: "Second XI",
-          competition: "Women's Canterbury Championship",
           opponent: document.getElementById("wf2-opp").value.trim(),
           dateTime: document.getElementById("wf2-dt").value.trim(),
-          venue: document.getElementById("wf2-venue").value.trim(),
+          venue: document.getElementById("wf2-ven").value.trim(),
           cue: document.getElementById("wf2-cue").value.trim()
         }
       };
       saveState();
-      showToast("First XI & Second XI focus banners updated!", "success");
-      render();
+      showToast("Weekly focus banners saved!", "success");
     }
 
-    function viewCoachSessions() {
+    function saveCoachNotes(e) {
+      e.preventDefault();
+      state.coachNotes = document.getElementById("cn-text").value;
+      saveState();
+      showToast("Staff notes updated!", "success");
+    }
+
+    function viewCoachHome() {
+      const f1 = state.weeklyFocus?.firstXI || {};
+      const f2 = state.weeklyFocus?.secondXI || {};
       return `
         <div class="space-y-6 animate-fade">
           <div>
-            <h1 class="text-2xl font-black text-white">Session Library (PDFs)</h1>
-            <p class="text-xs sm:text-sm text-zinc-400">Upload PDF session plans for staff to download anytime.</p>
+            <h1 class="text-2xl font-black text-white">Coaching Overview & Focus</h1>
+            <p class="text-xs sm:text-sm text-zinc-400">Edit the First XI &amp; Second XI Weekly Focus banners and Staff Notes.</p>
           </div>
-
-          <form onsubmit="uploadSessionPDF(event)" class="card-surface rounded-2xl p-5 space-y-4">
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
-              <i data-lucide="upload" class="w-4 h-4 text-ucgold"></i> Upload Session Plan PDF
-            </h2>
-            <div class="grid sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-zinc-300 mb-1">Session Title</label>
-                <input id="sp-title" required placeholder="e.g. MD-5 Build-Up & Pressing" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-zinc-300 mb-1">Duration / Label</label>
-                <input id="sp-dur" required placeholder="e.g. 75 mins • Week 4" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold text-zinc-300 mb-1">Objective / Notes</label>
-                <input id="sp-obj" placeholder="Brief summary of the session focus..." class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-sm text-white outline-none"/>
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold text-zinc-300 mb-1">Select PDF File</label>
-                <input id="sp-file" type="file" accept="application/pdf" required class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-ucmaroon file:text-white hover:file:bg-ucmaroon-light cursor-pointer"/>
-              </div>
+          <form onsubmit="saveWeeklyFocus(event)" class="grid md:grid-cols-2 gap-4">
+            <div class="card-surface rounded-2xl p-5 space-y-3">
+              <h2 class="text-sm font-bold text-ucgold">First XI • Premiership</h2>
+              <input id="wf1-opp" value="${f1.opponent || ""}" placeholder="Opponent" class="w-full bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
+              <input id="wf1-dt" value="${f1.dateTime || ""}" placeholder="Date & Time" class="w-full bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
+              <input id="wf1-ven" value="${f1.venue || ""}" placeholder="Venue" class="w-full bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
+              <textarea id="wf1-cue" rows="2" placeholder="Weekly Focus Cue" class="w-full bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none">${f1.cue || ""}</textarea>
             </div>
-            <button type="submit" class="bg-ucgold hover:bg-ucgold-light text-obsidian-950 font-bold py-2.5 px-5 rounded-xl text-sm transition shadow">
-              Upload PDF
-            </button>
+            <div class="card-surface rounded-2xl p-5 space-y-3">
+              <h2 class="text-sm font-bold text-ucgold">Second XI • Championship</h2>
+              <input id="wf2-opp" value="${f2.opponent || ""}" placeholder="Opponent" class="w-full bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
+              <input id="wf2-dt" value="${f2.dateTime || ""}" placeholder="Date & Time" class="w-full bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
+              <input id="wf2-ven" value="${f2.venue || ""}" placeholder="Venue" class="w-full bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
+              <textarea id="wf2-cue" rows="2" placeholder="Weekly Focus Cue" class="w-full bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none">${f2.cue || ""}</textarea>
+            </div>
+            <div class="md:col-span-2">
+              <button type="submit" class="bg-ucgold hover:bg-ucgold-light text-obsidian-950 font-bold text-xs px-5 py-2.5 rounded-xl transition">Save Both Focus Banners</button>
+            </div>
           </form>
 
-          <div class="grid md:grid-cols-2 gap-4">
-            ${(state.sessions || []).map(s => `
-              <div class="card-surface rounded-2xl p-5 space-y-3 flex flex-col justify-between">
-                <div class="space-y-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-ucgold uppercase tracking-wider">${s.duration || 'PDF'}</span>
-                    <button onclick="deleteSession('${s.id}')" class="text-xs text-zinc-500 hover:text-red-400 font-semibold">Delete</button>
-                  </div>
-                  <h2 class="text-base font-bold text-white">${s.title}</h2>
-                  ${s.objective ? `<p class="text-xs text-zinc-300">${s.objective}</p>` : ''}
-                  ${s.fileName ? `<p class="text-[11px] text-zinc-500 flex items-center gap-1"><i data-lucide="file" class="w-3 h-3"></i> ${s.fileName}</p>` : ''}
-                </div>
-                ${s.pdfData ? `
-                  <a href="${s.pdfData}" download="${s.fileName || (s.title.replace(/[^a-z0-9]/gi, '_') + '.pdf')}"
-                    class="inline-flex items-center justify-center gap-2 bg-ucmaroon hover:bg-ucmaroon-light text-white text-xs font-semibold py-2.5 px-4 rounded-xl border border-ucgold/30 transition">
-                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Download PDF
-                  </a>
-                ` : `
-                  <span class="text-[11px] text-zinc-500 italic">No PDF attached (legacy entry)</span>
-                `}
-              </div>
-            `).join("")}
-          </div>
+          <form onsubmit="saveCoachNotes(event)" class="card-surface rounded-2xl p-5 space-y-3">
+            <h2 class="text-sm font-bold text-white">Staff Notes (Shown on Player Dashboard)</h2>
+            <textarea id="cn-text" rows="3" class="w-full bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none">${state.coachNotes || ""}</textarea>
+            <button type="submit" class="bg-ucmaroon hover:bg-ucmaroon-light text-white font-bold text-xs px-5 py-2 rounded-xl border border-ucgold/30 transition">Save Staff Notes</button>
+          </form>
         </div>
       `;
     }
 
-    function uploadSessionPDF(e) {
+    function addTrackerPlayer(e) {
       e.preventDefault();
-      const fileInput = document.getElementById("sp-file");
-      const file = fileInput.files[0];
-      if (!file) {
-        showToast("Please select a PDF file.", "error");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        const newSession = {
-          id: "s" + Date.now(),
-          title: document.getElementById("sp-title").value.trim(),
-          duration: document.getElementById("sp-dur").value.trim(),
-          objective: document.getElementById("sp-obj").value.trim(),
-          fileName: file.name,
-          pdfData: evt.target.result
-        };
-        if (!state.sessions) state.sessions = [];
-        state.sessions.unshift(newSession);
-        try {
-          saveState();
-          showToast("PDF session uploaded!", "success");
-          render();
-        } catch (err) {
-          state.sessions.shift();
-          showToast("PDF is too large for browser storage. Try a smaller file.", "error");
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function deleteSession(id) {
-      state.sessions = (state.sessions || []).filter(s => s.id !== id);
+      state.squadTracker.push({
+        id: "st" + Date.now(),
+        name: document.getElementById("sq-name").value.trim(),
+        position: document.getElementById("sq-pos").value.trim() || "CM",
+        status: document.getElementById("sq-status").value
+      });
       saveState();
-      showToast("Session deleted.", "info");
       render();
     }
 
-    function viewCoachScouting() {
-      const reports = state.scoutingReports || [];
-      return `
-        <div class="space-y-5 animate-fade">
-          <div>
-            <h1 class="text-2xl font-black text-white">Opposition Scouting</h1>
-            <p class="text-xs sm:text-sm text-zinc-400">Matchday analysis, formations, and key opposition reports.</p>
-          </div>
-          <div class="grid md:grid-cols-2 gap-4">
-            ${reports.map(r => `
-              <div class="card-surface rounded-2xl p-5 space-y-3">
-                <div class="flex items-center justify-between">
-                  <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-ucmaroon/35 text-ucgold-light border border-ucgold/30">${r.round}</span>
-                  <span class="text-xs font-bold text-zinc-400">Expected: ${r.formation}</span>
-                </div>
-                <h2 class="text-lg font-black text-white">vs ${r.opponent}</h2>
-                <div class="space-y-2 text-xs">
-                  <div class="p-3 rounded-xl bg-obsidian-900 border border-zinc-800">
-                    <div class="text-[10px] font-bold uppercase text-rose-400 mb-0.5">Strengths</div>
-                    <p class="text-zinc-200">${r.strengths}</p>
-                  </div>
-                  <div class="p-3 rounded-xl bg-obsidian-900 border border-zinc-800">
-                    <div class="text-[10px] font-bold uppercase text-emerald-400 mb-0.5">Opportunities to Exploit</div>
-                    <p class="text-zinc-200">${r.weaknesses}</p>
-                  </div>
-                  <div class="p-3 rounded-xl bg-obsidian-900 border border-zinc-800">
-                    <div class="text-[10px] font-bold uppercase text-ucgold mb-0.5">Game Plan Note</div>
-                    <p class="text-zinc-200">${r.keyNotes}</p>
-                  </div>
-                </div>
-              </div>
-            `).join("")}
-          </div>
-        </div>
-      `;
+    function updateTrackerPlayer(id, field, value) {
+      const p = (state.squadTracker || []).find(x => x.id === id);
+      if (!p) return;
+      p[field] = value;
+      saveState();
     }
 
-    function viewCoachSquad() {
-      const statuses = ["Available", "Modified", "Injured", "Unavailable"];
-      const positions = ["GK", "DEF", "MID", "FWD"];
+    function deleteTrackerPlayer(id) {
+      state.squadTracker = (state.squadTracker || []).filter(x => x.id !== id);
+      saveState();
+      render();
+    }
+
+    function viewSquadTracker() {
       return `
         <div class="space-y-5 animate-fade">
           <div>
             <h1 class="text-2xl font-black text-white">Squad Tracker</h1>
-            <p class="text-xs sm:text-sm text-zinc-400">Add, edit, or remove players and update their availability live.</p>
+            <p class="text-xs sm:text-sm text-zinc-400">Add, edit, or update player availability inline.</p>
           </div>
-
-          <!-- Add Player Form -->
-          <form onsubmit="addSquadPlayer(event)" class="card-surface rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
-            <div class="flex-1">
-              <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Player Name</label>
-              <input id="sq-new-name" required placeholder="e.g. Jordan Smith" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-xs text-white outline-none"/>
-            </div>
-            <div class="sm:w-32">
-              <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Position</label>
-              <select id="sq-new-pos" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-xs text-white outline-none">
-                ${positions.map(pos => `<option value="${pos}">${pos}</option>`).join("")}
-              </select>
-            </div>
-            <div class="sm:w-36">
-              <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Status</label>
-              <select id="sq-new-status" class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-xs text-white outline-none">
-                ${statuses.map(st => `<option value="${st}">${st}</option>`).join("")}
-              </select>
-            </div>
-            <button type="submit" class="bg-ucgold hover:bg-ucgold-light text-obsidian-950 font-bold py-2 px-4 rounded-xl text-xs transition shrink-0">
-              + Add Player
-            </button>
+          <form onsubmit="addTrackerPlayer(event)" class="card-surface rounded-2xl p-4 grid sm:grid-cols-4 gap-2.5">
+            <input id="sq-name" required placeholder="Player Name" class="bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
+            <input id="sq-pos" placeholder="Position (e.g. CB)" class="bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
+            <select id="sq-status" class="bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none">
+              <option>Available</option><option>Modified</option><option>Injured</option><option>Unavailable</option>
+            </select>
+            <button type="submit" class="bg-ucgold text-obsidian-950 font-bold text-xs rounded-xl py-2">Add Player</button>
           </form>
-
-          <div class="card-surface rounded-2xl overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs">
-                <thead>
-                  <tr class="text-zinc-500 uppercase border-b border-zinc-800 bg-obsidian-900/60">
-                    <th class="py-3 px-4 font-semibold">Player</th>
-                    <th class="py-3 px-3 font-semibold w-28">Position</th>
-                    <th class="py-3 px-3 font-semibold w-40">Status</th>
-                    <th class="py-3 px-4 text-right font-semibold w-20">Remove</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-zinc-800/70">
-                  ${state.squad.map(p => {
-                    const statusStyle = p.status === "Available"
-                      ? "border-emerald-500/50 text-emerald-300 bg-emerald-500/10"
-                      : p.status === "Modified"
-                        ? "border-amber-500/50 text-amber-300 bg-amber-500/10"
-                        : "border-rose-500/50 text-rose-300 bg-rose-500/10";
-                    return `
-                      <tr class="hover:bg-obsidian-800/40 transition">
-                        <td class="py-2.5 px-4">
-                          <input type="text" value="${(p.name || "").replace(/"/g, '&quot;')}"
-                            onchange="updateSquadPlayer('${p.id}', 'name', this.value)"
-                            class="w-full bg-obsidian-950/70 border border-zinc-800 focus:border-ucgold rounded-lg px-2.5 py-1.5 text-xs font-bold text-white outline-none"/>
-                        </td>
-                        <td class="py-2.5 px-3">
-                          <select onchange="updateSquadPlayer('${p.id}', 'pos', this.value)"
-                            class="w-full bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2 py-1.5 text-xs font-semibold text-zinc-200 outline-none">
-                            ${positions.map(pos => `<option value="${pos}" ${p.pos === pos ? 'selected' : ''}>${pos}</option>`).join("")}
-                          </select>
-                        </td>
-                        <td class="py-2.5 px-3">
-                          <select onchange="updateSquadPlayer('${p.id}', 'status', this.value)"
-                            class="w-full rounded-lg border px-2 py-1.5 text-xs font-bold outline-none transition ${statusStyle}">
-                            ${statuses.map(st => `<option value="${st}" ${p.status === st ? 'selected' : ''}>${st}</option>`).join("")}
-                          </select>
-                        </td>
-                        <td class="py-2.5 px-4 text-right">
-                          <button onclick="deleteSquadPlayer('${p.id}')" class="text-xs font-semibold text-zinc-500 hover:text-red-400">Delete</button>
-                        </td>
-                      </tr>
-                    `;
-                  }).join("")}
-                </tbody>
-              </table>
-            </div>
+          <div class="card-surface rounded-2xl divide-y divide-zinc-800/70">
+            ${(state.squadTracker || []).map(p => `
+              <div class="p-3 flex flex-wrap items-center gap-2">
+                <input value="${p.name}" onchange="updateTrackerPlayer('${p.id}','name',this.value)" class="flex-1 min-w-[140px] bg-obsidian-950 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"/>
+                <input value="${p.position}" onchange="updateTrackerPlayer('${p.id}','position',this.value)" class="w-20 bg-obsidian-950 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"/>
+                <select onchange="updateTrackerPlayer('${p.id}','status',this.value)" class="bg-obsidian-950 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none">
+                  ${["Available", "Modified", "Injured", "Unavailable"].map(st => `<option ${p.status === st ? 'selected' : ''}>${st}</option>`).join("")}
+                </select>
+                <button onclick="deleteTrackerPlayer('${p.id}')" class="text-xs text-zinc-500 hover:text-rose-400 font-semibold px-2">Delete</button>
+              </div>
+            `).join("")}
           </div>
         </div>
       `;
     }
 
-    function addSquadPlayer(e) {
-      e.preventDefault();
-      const name = document.getElementById("sq-new-name").value.trim();
-      if (!name) return;
-      state.squad.push({
-        id: "sq" + Date.now(),
-        name,
-        pos: document.getElementById("sq-new-pos").value,
-        status: document.getElementById("sq-new-status").value
-      });
-      if (!Array.isArray(state.roster)) state.roster = [];
-      if (!state.roster.includes(name)) {
-        state.roster.push(name);
-        state.roster.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+    function handlePdfUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (!state.sessionPlans) state.sessionPlans = [];
+        state.sessionPlans.unshift({ id: "pdf" + Date.now(), name: file.name, dataUrl: reader.result, date: new Date().toLocaleDateString() });
+        saveState();
+        showToast("PDF uploaded!", "success");
+        render();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function deletePdf(id) {
+      state.sessionPlans = (state.sessionPlans || []).filter(p => p.id !== id);
+      saveState();
+      render();
+    }
+
+    function viewSessions() {
+      return `
+        <div class="space-y-5 animate-fade">
+          <div>
+            <h1 class="text-2xl font-black text-white">PDF Session Library</h1>
+            <p class="text-xs sm:text-sm text-zinc-400">Upload and download training session PDFs.</p>
+          </div>
+          <div class="card-surface rounded-2xl p-5">
+            <label class="block text-xs font-bold text-ucgold mb-2">Upload Session PDF</label>
+            <input type="file" accept="application/pdf" onchange="handlePdfUpload(event)" class="text-xs text-zinc-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-ucmaroon file:text-white file:font-bold"/>
+          </div>
+          <div class="card-surface rounded-2xl divide-y divide-zinc-800/70">
+            ${(state.sessionPlans || []).length ? state.sessionPlans.map(p => `
+              <div class="p-4 flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs font-bold text-white">${p.name}</div>
+                  <div class="text-[11px] text-zinc-400">Uploaded ${p.date}</div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <a href="${p.dataUrl}" download="${p.name}" class="text-xs font-bold text-ucgold hover:underline">Download PDF</a>
+                  <button onclick="deletePdf('${p.id}')" class="text-xs font-semibold text-zinc-500 hover:text-rose-400">Delete</button>
+                </div>
+              </div>
+            `).join("") : `<div class="p-5 text-xs text-zinc-500 italic">No PDF session plans uploaded yet.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function viewScouting() {
+      return `
+        <div class="space-y-5 animate-fade">
+          <div>
+            <h1 class="text-2xl font-black text-white">Opposition Scouting</h1>
+            <p class="text-xs sm:text-sm text-zinc-400">Match reports for upcoming fixtures.</p>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            ${(state.scoutingReports || []).map(r => `
+              <div class="card-surface rounded-2xl p-5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-white">${r.opponent}</span>
+                  <span class="text-[11px] text-ucgold font-bold">${r.date}</span>
+                </div>
+                <p class="text-xs text-zinc-300"><strong class="text-zinc-400">Key Threat:</strong> ${r.keyThreat}</p>
+                <p class="text-xs text-zinc-300"><strong class="text-zinc-400">Weakness:</strong> ${r.weakness}</p>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      renderNav();
+      const container = document.getElementById("app-content");
+      if (!container) return;
+      if (currentMode === "coach") {
+        const coachViews = {
+          "coach-home": viewCoachHome,
+          "team-selection": viewCoachTeamSelection,
+          "squad-tracker": viewSquadTracker,
+          "attendance": viewAttendance,
+          "sessions": viewSessions,
+          "scouting": viewScouting,
+          "links": viewCoachLinks
+        };
+        container.innerHTML = (coachViews[activeTab] || viewCoachHome)();
+      } else {
+        const playerViews = {
+          "home": viewPlayerHome,
+          "tactics": viewTactics,
+          "videos": viewVideos,
+          "setpieces": viewSetPieces,
+          "schedule": viewSchedule,
+          "attendance": viewAttendance
+        };
+        container.innerHTML = (playerViews[activeTab] || viewPlayerHome)();
       }
-      saveState();
-      showToast(`${name} added to squad.`, "success");
-      render();
-    }
-
-    function updateSquadPlayer(id, field, value) {
-      const p = state.squad.find(x => x.id === id);
-      if (!p) return;
-      p[field] = value;
-      saveState();
-      showToast(`Updated ${p.name}.`, "success");
-      if (field === "status") render();
-    }
-
-    function deleteSquadPlayer(id) {
-      state.squad = state.squad.filter(x => x.id !== id);
-      saveState();
-      showToast("Player removed from tracker.", "info");
-      render();
+      if (window.lucide && typeof lucide.createIcons === "function") {
+        lucide.createIcons();
+      }
     }
 
     // =========================================================================
-    // TEAM SELECTION (CUSTOM FORMATION, PLAYER POOL, BENCH & STAFF)
+    // TEAM SELECTION (FIRST XI & SECOND XI, PITCH LAYOUT, SHARED POOL & STAFF)
     // =========================================================================
+    let activeSelectionSquad = "firstXI"; // "firstXI" | "secondXI"
+
     function ensureTeamSelection() {
+      const defaultStaff = () => ({
+        "Head Coach": "",
+        "Assistant Coach": "",
+        "Manager": "",
+        "GK Coach": "",
+        "S&C": "",
+        "Physio": ""
+      });
       if (!state.teamSelection) {
-        state.teamSelection = {
+        state.teamSelection = {};
+      }
+      // Migrate legacy single-squad structure into firstXI if present
+      if (!state.teamSelection.firstXI) {
+        state.teamSelection.firstXI = {
+          formation: state.teamSelection.formation || "4-2-3-1",
+          lineup: state.teamSelection.lineup || {},
+          bench: Array.isArray(state.teamSelection.bench) ? state.teamSelection.bench : [],
+          staff: state.teamSelection.staff || defaultStaff()
+        };
+      }
+      if (!state.teamSelection.secondXI) {
+        state.teamSelection.secondXI = {
           formation: "4-3-3",
           lineup: {},
           bench: [],
-          staff: {
-            "Head Coach": "",
-            "Assistant Coach": "",
-            "Manager": "",
-            "GK Coach": "",
-            "S&C": "",
-            "Physio": ""
-          }
+          staff: defaultStaff()
         };
       }
-      if (!state.teamSelection.lineup) state.teamSelection.lineup = {};
-      if (!Array.isArray(state.teamSelection.bench)) state.teamSelection.bench = [];
-      if (!state.teamSelection.staff) {
-        state.teamSelection.staff = {
-          "Head Coach": "",
-          "Assistant Coach": "",
-          "Manager": "",
-          "GK Coach": "",
-          "S&C": "",
-          "Physio": ""
-        };
-      }
+      ["firstXI", "secondXI"].forEach(k => {
+        const sq = state.teamSelection[k];
+        if (!sq.lineup) sq.lineup = {};
+        if (!sq.positions) sq.positions = {};
+        if (!Array.isArray(sq.bench)) sq.bench = [];
+        if (!sq.staff) sq.staff = defaultStaff();
+        if (!sq.formation) sq.formation = k === "firstXI" ? "4-2-3-1" : "4-3-3";
+      });
       return state.teamSelection;
     }
 
-    function getFormationSlots(formationStr) {
-      const parts = (formationStr || "4-3-3")
-        .split(/[-,\s]+/)
-        .map(n => parseInt(n, 10))
-        .filter(n => !isNaN(n) && n > 0);
-      const slots = ["GK"];
-      if (!parts.length) return ["GK", "LB", "LCB", "RCB", "RB", "LCM", "CM", "RCM", "LW", "ST", "RW"];
-
-      parts.forEach((count, idx) => {
-        if (idx === 0) {
-          for (let i = 1; i <= count; i++) slots.push(`DEF ${i}`);
-        } else if (idx === parts.length - 1) {
-          for (let i = 1; i <= count; i++) slots.push(`FWD ${i}`);
-        } else {
-          const lineLabel = parts.length > 3 && idx === 1 ? "DM" : parts.length > 3 && idx === 2 ? "AM" : "MID";
-          for (let i = 1; i <= count; i++) slots.push(`${lineLabel} ${i}`);
-        }
-      });
-      return slots;
-    }
-
-    function applyFormation(formationStr) {
-      const ts = ensureTeamSelection();
-      ts.formation = (formationStr || "4-3-3").trim();
-      const slots = getFormationSlots(ts.formation);
-      const nextLineup = {};
-      slots.forEach(s => { nextLineup[s] = ts.lineup[s] || ""; });
-      ts.lineup = nextLineup;
-      saveState();
-      showToast(`Formation set to ${ts.formation}.`, "success");
+    function switchSelectionSquad(squadKey) {
+      activeSelectionSquad = squadKey;
       render();
     }
 
-    function assignLineupPlayer(slot, playerName) {
-      const ts = ensureTeamSelection();
-      ts.lineup[slot] = playerName;
+    function getFormationSlots(formationStr) {
+      const raw = (formationStr || "4-2-3-1").trim();
+      const parts = raw
+        .split(/[-,\s]+/)
+        .map(n => parseInt(n, 10))
+        .filter(n => !isNaN(n) && n > 0);
+
+      // Returns array of { id, label, left, top } for pitch layout
+      const makeLineLabels = (count, lineType) => {
+        if (lineType === "def") {
+          if (count === 4) return ["LB", "CB", "CB", "RB"];
+          if (count === 3) return ["CB", "CB", "CB"];
+          if (count === 5) return ["LWB", "CB", "CB", "CB", "RWB"];
+          return Array.from({ length: count }, (_, i) => i === 0 ? "LB" : i === count - 1 ? "RB" : "CB");
+        }
+        if (lineType === "dm") {
+          if (count === 2) return ["DM", "DM"];
+          if (count === 1) return ["DM"];
+          return Array.from({ length: count }, () => "DM");
+        }
+        if (lineType === "am") {
+          if (count === 3) return ["LW", "AM", "RW"];
+          if (count === 2) return ["AM", "AM"];
+          if (count === 1) return ["AM"];
+          return Array.from({ length: count }, (_, i) => i === 0 ? "LW" : i === count - 1 ? "RW" : "AM");
+        }
+        if (lineType === "mid") {
+          if (count === 3) return ["CM", "CM", "CM"];
+          if (count === 4) return ["LM", "CM", "CM", "RM"];
+          if (count === 5) return ["LM", "CM", "CM", "CM", "RM"];
+          if (count === 2) return ["CM", "CM"];
+          return Array.from({ length: count }, (_, i) => i === 0 ? "LM" : i === count - 1 ? "RM" : "CM");
+        }
+        if (lineType === "fwd") {
+          if (count === 1) return ["ST"];
+          if (count === 2) return ["ST", "ST"];
+          if (count === 3) return ["LW", "ST", "RW"];
+          return Array.from({ length: count }, (_, i) => i === 0 ? "LW" : i === count - 1 ? "RW" : "ST");
+        }
+        return Array.from({ length: count }, () => "CM");
+      };
+
+      const lines = parts.length ? parts : [4, 2, 3, 1];
+      const slots = [{ id: "GK", label: "GK", left: 50, top: 88 }];
+      const labelCounts = {};
+      const nextId = (label) => {
+        labelCounts[label] = (labelCounts[label] || 0) + 1;
+        return `${label}${labelCounts[label]}`;
+      };
+
+      // Distribute lines vertically from back (72%) to front (18%)
+      const minTop = 18;
+      const maxTop = 72;
+      lines.forEach((count, idx) => {
+        let lineType = "mid";
+        if (idx === 0) lineType = "def";
+        else if (idx === lines.length - 1) lineType = "fwd";
+        else if (lines.length === 4 && idx === 1) lineType = "dm";
+        else if (lines.length === 4 && idx === 2) lineType = "am";
+
+        const labels = makeLineLabels(count, lineType);
+        const top = lines.length === 1
+          ? 45
+          : maxTop - (idx / (lines.length - 1)) * (maxTop - minTop);
+
+        labels.forEach((lbl, i) => {
+          let left;
+          if (count === 1) {
+            left = 50;
+          } else if (lineType === "dm" && count === 2) {
+            left = i === 0 ? 37 : 63;
+          } else if (lineType === "mid" && count === 2) {
+            left = i === 0 ? 36 : 64;
+          } else if (lineType === "am" && count === 2) {
+            left = i === 0 ? 36 : 64;
+          } else if (lineType === "fwd" && count === 2) {
+            left = i === 0 ? 38 : 62;
+          } else if (count === 3 && lineType === "mid") {
+            left = [28, 50, 72][i];
+          } else {
+            left = 14 + (i / (count - 1)) * 72;
+          }
+          // Slight natural arc for back/front 4s or 3s
+          let adjTop = top;
+          if (lineType === "def" && count >= 4 && (i === 0 || i === count - 1)) adjTop = top - 4;
+          if (lineType === "am" && count === 3 && (i === 0 || i === 2)) adjTop = top - 4;
+          slots.push({
+            id: nextId(lbl),
+            label: lbl,
+            left: Math.round(left),
+            top: Math.round(adjTop)
+          });
+        });
+      });
+
+      return slots;
+    }
+
+    let draggingSlotId = null;
+
+    function startDotDrag(e, slotId) {
+      draggingSlotId = slotId;
+      e.preventDefault();
+      const moveHandler = (ev) => {
+        if (!draggingSlotId) return;
+        const pitch = document.getElementById("ts-pitch-area");
+        if (!pitch) return;
+        const rect = pitch.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        const left = Math.max(8, Math.min(92, Math.round(((clientX - rect.left) / rect.width) * 100)));
+        const top = Math.max(8, Math.min(92, Math.round(((clientY - rect.top) / rect.height) * 100)));
+        const ts = ensureTeamSelection()[activeSelectionSquad];
+        ts.positions[draggingSlotId] = { left, top };
+        const el = document.querySelector(`[data-slot-id="${draggingSlotId}"]`);
+        if (el) {
+          el.style.left = `${left}%`;
+          el.style.top = `${top}%`;
+        }
+      };
+      const upHandler = () => {
+        if (draggingSlotId) {
+          saveState();
+          draggingSlotId = null;
+        }
+        window.removeEventListener("mousemove", moveHandler);
+        window.removeEventListener("mouseup", upHandler);
+        window.removeEventListener("touchmove", moveHandler);
+        window.removeEventListener("touchend", upHandler);
+      };
+      window.addEventListener("mousemove", moveHandler);
+      window.addEventListener("mouseup", upHandler);
+      window.addEventListener("touchmove", moveHandler, { passive: false });
+      window.addEventListener("touchend", upHandler);
+    }
+
+    function applyFormation(formationStr) {
+      const tsAll = ensureTeamSelection();
+      const ts = tsAll[activeSelectionSquad];
+      ts.formation = (formationStr || "4-2-3-1").trim();
+      const slots = getFormationSlots(ts.formation);
+      const nextLineup = {};
+      slots.forEach(s => { nextLineup[s.id] = ts.lineup[s.id] || ""; });
+      ts.lineup = nextLineup;
+      ts.positions = {};
+      saveState();
+      showToast(`${activeSelectionSquad === "firstXI" ? "First XI" : "Second XI"} formation set to ${ts.formation}.`, "success");
+      render();
+    }
+
+    function assignLineupPlayer(slotId, playerName) {
+      const tsAll = ensureTeamSelection();
+      const ts = tsAll[activeSelectionSquad];
+      ts.lineup[slotId] = playerName;
       if (playerName) {
         ts.bench = ts.bench.filter(n => n !== playerName);
       }
@@ -2100,15 +1278,16 @@
       render();
     }
 
-    function removeLineupPlayer(slot) {
-      const ts = ensureTeamSelection();
-      ts.lineup[slot] = "";
+    function removeLineupPlayer(slotId) {
+      const tsAll = ensureTeamSelection();
+      tsAll[activeSelectionSquad].lineup[slotId] = "";
       saveState();
       render();
     }
 
     function addBenchPlayer(playerName) {
-      const ts = ensureTeamSelection();
+      const tsAll = ensureTeamSelection();
+      const ts = tsAll[activeSelectionSquad];
       if (!playerName || ts.bench.includes(playerName)) return;
       ts.bench.push(playerName);
       saveState();
@@ -2116,27 +1295,41 @@
     }
 
     function removeBenchPlayer(playerName) {
-      const ts = ensureTeamSelection();
+      const tsAll = ensureTeamSelection();
+      const ts = tsAll[activeSelectionSquad];
       ts.bench = ts.bench.filter(n => n !== playerName);
       saveState();
       render();
     }
 
     function updateStaffSelection(role, value) {
-      const ts = ensureTeamSelection();
-      ts.staff[role] = value;
+      const tsAll = ensureTeamSelection();
+      tsAll[activeSelectionSquad].staff[role] = value;
       saveState();
       showToast(`${role} updated.`, "success");
     }
 
     function viewCoachTeamSelection() {
-      const ts = ensureTeamSelection();
+      const tsAll = ensureTeamSelection();
+      const ts = tsAll[activeSelectionSquad];
+      const squadLabel = activeSelectionSquad === "firstXI" ? "First XI" : "Second XI";
       const slots = getFormationSlots(ts.formation);
-      const allPlayers = getSortedRoster();
-      const assignedLineup = Object.values(ts.lineup || {}).filter(Boolean);
-      const assignedAll = new Set([...assignedLineup, ...(ts.bench || [])]);
+      const allPlayers = getSelectablePlayers();
+
+      // Shared pool across BOTH First XI and Second XI (lineup + bench)
+      const firstAssigned = [
+        ...Object.values(tsAll.firstXI.lineup || {}).filter(Boolean),
+        ...(tsAll.firstXI.bench || [])
+      ];
+      const secondAssigned = [
+        ...Object.values(tsAll.secondXI.lineup || {}).filter(Boolean),
+        ...(tsAll.secondXI.bench || [])
+      ];
+      const assignedAll = new Set([...firstAssigned, ...secondAssigned]);
       const availablePool = allPlayers.filter(n => !assignedAll.has(n));
-      const presets = ["4-3-3", "4-4-2", "4-2-3-1", "3-5-2", "3-4-3"];
+
+      const assignedLineupCount = slots.filter(s => Boolean(ts.lineup[s.id])).length;
+      const presets = ["4-2-3-1", "4-3-3", "4-4-2", "3-5-2", "3-4-3"];
       const staffRoles = ["Head Coach", "Assistant Coach", "Manager", "GK Coach", "S&C", "Physio"];
 
       return `
@@ -2144,16 +1337,27 @@
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <h1 class="text-2xl font-black text-white">Team Selection</h1>
-              <p class="text-xs sm:text-sm text-zinc-400">Set any formation, assign players from the pool, manage the bench, and list matchday staff.</p>
+              <p class="text-xs sm:text-sm text-zinc-400">Both squads share the same player pool so you never double-select a player.</p>
+            </div>
+            <!-- First XI / Second XI Tabs -->
+            <div class="bg-obsidian-800 p-1 rounded-xl inline-flex items-center gap-1 border border-zinc-800 self-start">
+              <button onclick="switchSelectionSquad('firstXI')"
+                class="px-4 py-2 rounded-lg text-xs font-bold transition ${activeSelectionSquad === 'firstXI' ? 'bg-ucmaroon text-white shadow' : 'text-zinc-400 hover:text-white'}">
+                First XI (${firstAssigned.length})
+              </button>
+              <button onclick="switchSelectionSquad('secondXI')"
+                class="px-4 py-2 rounded-lg text-xs font-bold transition ${activeSelectionSquad === 'secondXI' ? 'bg-ucgold text-obsidian-950 shadow' : 'text-zinc-400 hover:text-white'}">
+                Second XI (${secondAssigned.length})
+              </button>
             </div>
           </div>
 
           <!-- Formation Picker -->
           <div class="card-surface rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-ucgold mr-1">Formation:</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-ucgold mr-1">${squadLabel} Formation:</span>
               <input id="ts-formation-input" type="text" value="${ts.formation}"
-                placeholder="e.g. 4-3-3"
+                placeholder="e.g. 4-2-3-1"
                 class="w-28 bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-1.5 text-sm font-black text-white outline-none text-center"/>
               <button onclick="applyFormation(document.getElementById('ts-formation-input').value)"
                 class="bg-ucmaroon hover:bg-ucmaroon-light text-white text-xs font-bold px-3.5 py-2 rounded-xl border border-ucgold/30 transition">
@@ -2172,60 +1376,95 @@
             </div>
           </div>
 
-          <div class="grid lg:grid-cols-3 gap-5 items-start">
-            <!-- Starting XI Slots -->
-            <div class="lg:col-span-2 card-surface rounded-2xl p-5 space-y-4">
-              <div class="flex items-center justify-between">
-                <h2 class="text-base font-bold text-white flex items-center gap-2">
-                  <i data-lucide="shield" class="w-4 h-4 text-ucgold"></i> Starting Lineup (${slots.length} Slots)
-                </h2>
-                <span class="text-[11px] text-zinc-400">${assignedLineup.length} selected</span>
-              </div>
-              <div class="grid sm:grid-cols-2 gap-3">
+          <!-- Pitch Visual + Position Assignments -->
+          <div class="grid lg:grid-cols-5 gap-5 items-start">
+            <!-- Visual Pitch -->
+            <div class="lg:col-span-3 card-surface rounded-2xl p-4">
+              <div id="ts-pitch-area" class="relative w-full aspect-[4/5] max-w-md mx-auto pitch-surface rounded-xl overflow-hidden select-none">
+                <!-- Pitch markings -->
+                <div class="absolute inset-x-0 top-1/2 border-t border-white/25"></div>
+                <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full border border-white/25"></div>
+                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-2/5 h-[14%] border-b border-x border-white/25"></div>
+                <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-2/5 h-[14%] border-t border-x border-white/25"></div>
+
                 ${slots.map(slot => {
-                  const chosen = ts.lineup[slot] || "";
+                  const chosen = ts.lineup[slot.id] || "";
+                  const shortName = chosen ? chosen.split(" ")[0] : "";
+                  const customPos = (ts.positions && ts.positions[slot.id]) || null;
+                  const posLeft = customPos ? customPos.left : slot.left;
+                  const posTop = customPos ? customPos.top : slot.top;
                   return `
-                    <div class="p-3 rounded-xl bg-obsidian-900 border ${chosen ? 'border-ucgold/40' : 'border-zinc-800'} flex items-center justify-between gap-2">
-                      <span class="text-xs font-black text-ucgold w-14 shrink-0">${slot}</span>
+                    <div data-slot-id="${slot.id}"
+                      onmousedown="startDotDrag(event, '${slot.id}')"
+                      ontouchstart="startDotDrag(event, '${slot.id}')"
+                      style="left:${posLeft}%; top:${posTop}%; transform: translate(-50%, -50%);"
+                      class="player-dot absolute flex flex-col items-center cursor-grab active:cursor-grabbing">
+                      <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center border-2 font-black text-[10px] sm:text-[11px] leading-none shadow-lg ${
+                        chosen
+                          ? 'bg-ucgold text-obsidian-950 border-white'
+                          : 'bg-ucmaroon text-white border-ucgold/80'
+                      }">
+                        ${slot.label}
+                      </div>
                       ${chosen ? `
-                        <span class="text-xs font-bold text-white truncate flex-1">${chosen}</span>
-                        <button onclick="removeLineupPlayer('${slot}')" class="text-[11px] font-semibold text-zinc-500 hover:text-rose-400 shrink-0">Remove</button>
-                      ` : `
-                        <select onchange="assignLineupPlayer('${slot}', this.value)"
-                          class="flex-1 bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2 py-1.5 text-xs text-zinc-300 outline-none">
-                          <option value="">Select player...</option>
-                          ${availablePool.map(p => `<option value="${p.replace(/"/g, '&quot;')}">${p}</option>`).join("")}
-                        </select>
-                      `}
+                        <span class="mt-0.5 px-1.5 py-0.5 rounded bg-obsidian-950/90 border border-ucgold/40 text-[9px] font-bold text-white whitespace-nowrap max-w-[76px] truncate shadow">
+                          ${shortName}
+                        </span>
+                      ` : ""}
                     </div>
                   `;
                 }).join("")}
               </div>
             </div>
 
-            <!-- Player Pool & Bench -->
-            <div class="space-y-4">
-              <div class="card-surface rounded-2xl p-5 space-y-3">
-                <div class="flex items-center justify-between">
-                  <h2 class="text-sm font-bold text-white">Available Pool (${availablePool.length})</h2>
+            <!-- Starting Lineup Slot Selector + Shared Pool + Bench -->
+            <div class="lg:col-span-2 space-y-4">
+              <div class="card-surface rounded-2xl p-4 space-y-3 max-h-[420px] overflow-y-auto">
+                <h2 class="text-sm font-bold text-white flex items-center justify-between">
+                  <span class="flex items-center gap-2"><i data-lucide="shield" class="w-4 h-4 text-ucgold"></i> ${squadLabel} Lineup</span>
+                  <span class="text-[11px] text-zinc-400">${assignedLineupCount} / ${slots.length}</span>
+                </h2>
+                <div class="space-y-2">
+                  ${slots.map(slot => {
+                    const chosen = ts.lineup[slot.id] || "";
+                    return `
+                      <div class="p-2.5 rounded-xl bg-obsidian-900 border ${chosen ? 'border-ucgold/40' : 'border-zinc-800'} flex items-center justify-between gap-2">
+                        <span class="text-xs font-black text-ucgold w-10 shrink-0">${slot.label}</span>
+                        ${chosen ? `
+                          <span class="text-xs font-bold text-white truncate flex-1">${chosen}</span>
+                          <button onclick="removeLineupPlayer('${slot.id}')" class="text-[11px] font-semibold text-zinc-500 hover:text-rose-400 shrink-0">Remove</button>
+                        ` : `
+                          <select onchange="assignLineupPlayer('${slot.id}', this.value)"
+                            class="flex-1 bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2 py-1 text-xs text-zinc-300 outline-none">
+                            <option value="">Select player...</option>
+                            ${availablePool.map(p => `<option value="${p.replace(/"/g, '&quot;')}">${p}</option>`).join("")}
+                          </select>
+                        `}
+                      </div>
+                    `;
+                  }).join("")}
                 </div>
+              </div>
+
+              <!-- Shared Available Pool -->
+              <div class="card-surface rounded-2xl p-4 space-y-2.5">
+                <h2 class="text-sm font-bold text-white">Shared Available Pool (${availablePool.length})</h2>
                 ${availablePool.length ? `
                   <div class="flex flex-wrap gap-1.5">
                     ${availablePool.map(p => `
-                      <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold bg-obsidian-900 border border-zinc-700 text-zinc-200 px-2.5 py-1 rounded-lg">
+                      <span class="inline-flex items-center text-[11px] font-semibold bg-obsidian-900 border border-zinc-700 text-zinc-200 px-2.5 py-1 rounded-lg">
                         ${p}
                       </span>
                     `).join("")}
                   </div>
                 ` : `
-                  <p class="text-xs text-zinc-500 italic">All squad players are currently assigned.</p>
+                  <p class="text-xs text-zinc-500 italic">All squad players are currently assigned across First XI &amp; Second XI.</p>
                 `}
               </div>
 
-              <div class="card-surface rounded-2xl p-5 space-y-3">
-                <h2 class="text-sm font-bold text-white flex items-center justify-between">
-                  <span>Bench (${ts.bench.length})</span>
-                </h2>
+              <!-- Bench -->
+              <div class="card-surface rounded-2xl p-4 space-y-2.5">
+                <h2 class="text-sm font-bold text-white">${squadLabel} Bench (${ts.bench.length})</h2>
                 <div class="flex gap-2">
                   <select id="ts-bench-select" class="flex-1 bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 outline-none">
                     <option value="">Add to bench...</option>
@@ -2251,7 +1490,7 @@
           <!-- Matchday Staff Selections -->
           <div class="card-surface rounded-2xl p-5 space-y-4">
             <h2 class="text-base font-bold text-white flex items-center gap-2">
-              <i data-lucide="briefcase" class="w-4 h-4 text-ucgold"></i> Staff Selections
+              <i data-lucide="briefcase" class="w-4 h-4 text-ucgold"></i> ${squadLabel} Staff Selections
             </h2>
             <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
               ${staffRoles.map(role => `
