@@ -369,6 +369,7 @@
         setSyncStatus("saving");
         cloudDb.ref("hubState").set(state).then(() => {
           isSavingToCloud = false;
+          lastLocalWriteTime = Date.now();
           setSyncStatus("live");
         }).catch(err => {
           isSavingToCloud = false;
@@ -390,17 +391,17 @@
       ref.on("value", (snapshot) => {
         const val = snapshot.val();
         if (!val) {
-          // Seed cloud database on first ever load
           ref.set(state).then(() => setSyncStatus("live")).catch(err => {
             console.error("Initial cloud seed failed:", err);
             setSyncStatus("error", err.code === "PERMISSION_DENIED" ? "Firebase Rules Blocked" : "Seed Failed");
           });
           return;
         }
+        if (isSavingToCloud || (Date.now() - lastLocalWriteTime < 2500)) {
+          setSyncStatus("live");
+          return;
+        }
         setSyncStatus("live");
-        // Ignore echoes immediately after a local write so the UI never flickers back
-        if (isSavingToCloud || (Date.now() - lastLocalWriteTime < 1500)) return;
-
         isRemoteUpdate = true;
         const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
         state = { ...base, ...val };
@@ -409,7 +410,6 @@
         } catch (err) {
           console.error("Local cache sync failed:", err);
         }
-        // Avoid interrupting the user while actively typing in an input or textarea
         const activeTag = document.activeElement ? document.activeElement.tagName : "";
         if (activeTag !== "INPUT" && activeTag !== "TEXTAREA") {
           render();
@@ -830,40 +830,22 @@
     }
 
     function setAttendanceStatus(sessionId, playerName, status) {
-      const idx = (state.attendanceSessions || []).findIndex(x => x.id === sessionId);
-      if (idx === -1) return;
-      const s = state.attendanceSessions[idx];
+      const s = (state.attendanceSessions || []).find(x => x.id === sessionId);
+      if (!s) return;
       if (!s.records) s.records = {};
       s.records[playerName] = status;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-      if (cloudDb && !isRemoteUpdate) {
-        setSyncStatus("saving");
-        const safeKey = String(playerName).replace(/[.#$\[\]\/]/g, "_");
-        cloudDb.ref(`hubState/attendanceSessions/${idx}/records/${safeKey}`).set(status)
-          .then(() => { setSyncStatus("live"); })
-          .catch(() => saveState());
-      } else {
-        saveState();
-      }
+      lastLocalWriteTime = Date.now();
+      saveState();
       showToast(`${playerName} updated to ${status || "—"}.`, "success");
     }
 
     function setAttendanceNote(sessionId, playerName, note) {
-      const idx = (state.attendanceSessions || []).findIndex(x => x.id === sessionId);
-      if (idx === -1) return;
-      const s = state.attendanceSessions[idx];
+      const s = (state.attendanceSessions || []).find(x => x.id === sessionId);
+      if (!s) return;
       if (!s.notes) s.notes = {};
       s.notes[playerName] = note;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-      if (cloudDb && !isRemoteUpdate) {
-        setSyncStatus("saving");
-        const safeKey = String(playerName).replace(/[.#$\[\]\/]/g, "_");
-        cloudDb.ref(`hubState/attendanceSessions/${idx}/notes/${safeKey}`).set(note)
-          .then(() => { setSyncStatus("live"); })
-          .catch(() => saveState());
-      } else {
-        saveState();
-      }
+      lastLocalWriteTime = Date.now();
+      saveState();
       showToast(`Note saved for ${playerName}.`, "success");
     }
 
@@ -872,24 +854,26 @@
       if (!s) return;
       if (!s.notes) s.notes = {};
       s.notes[playerName] = note;
+      lastLocalWriteTime = Date.now();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
       setSyncStatus("saving");
       clearTimeout(autoSaveTimer);
       autoSaveTimer = setTimeout(() => {
         saveState();
-      }, 450);
+      }, 300);
     }
 
     function autoSaveAttendanceSession(id, field, value) {
       const s = (state.attendanceSessions || []).find(x => x.id === id);
       if (!s) return;
       s[field] = value;
+      lastLocalWriteTime = Date.now();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
       setSyncStatus("saving");
       clearTimeout(autoSaveTimer);
       autoSaveTimer = setTimeout(() => {
         saveState();
-      }, 450);
+      }, 300);
     }
 
     function parseDDMMYY(str) {
