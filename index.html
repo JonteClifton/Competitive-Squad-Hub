@@ -765,22 +765,33 @@
       s.records[playerName] = status;
       saveState();
       showToast(`${playerName} updated to ${status || "—"}.`, "success");
-      render();
     }
 
     function setAttendanceNote(sessionId, playerName, note) {
       const s = (state.attendanceSessions || []).find(x => x.id === sessionId);
       if (!s) return;
       if (!s.notes) s.notes = {};
-      s.notes[playerName] = note.trim();
+      s.notes[playerName] = note;
       saveState();
-      showToast("Note saved.", "success");
+      showToast(`Note saved for ${playerName}.`, "success");
+    }
+
+    function parseDDMMYY(str) {
+      if (!str) return NaN;
+      const m = String(str).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+      if (!m) return NaN;
+      const day = parseInt(m[1], 10);
+      const month = parseInt(m[2], 10) - 1;
+      let year = parseInt(m[3], 10);
+      if (year < 100) year += 2000;
+      const d = new Date(year, month, day);
+      return isNaN(d.getTime()) ? NaN : d.getTime();
     }
 
     function getSortedAttendanceSessions(list) {
       return [...(list || [])].sort((a, b) => {
-        const da = a.isoDate ? new Date(a.isoDate).getTime() : NaN;
-        const db = b.isoDate ? new Date(b.isoDate).getTime() : NaN;
+        const da = parseDDMMYY(a.isoDate) || (a.isoDate ? new Date(a.isoDate).getTime() : NaN);
+        const db = parseDDMMYY(b.isoDate) || (b.isoDate ? new Date(b.isoDate).getTime() : NaN);
         if (!isNaN(da) && !isNaN(db)) return da - db;
         if (!isNaN(da)) return -1;
         if (!isNaN(db)) return 1;
@@ -793,7 +804,7 @@
       state.attendanceSessions.push({
         id: "att" + Date.now(),
         cycle: document.getElementById("att-cycle").value.trim() || "Mesocycle 1",
-        isoDate: document.getElementById("att-isodate").value || "",
+        isoDate: document.getElementById("att-isodate").value.trim() || "",
         date: document.getElementById("att-date").value.trim(),
         title: document.getElementById("att-title").value.trim(),
         location: document.getElementById("att-loc").value.trim() || "Ilam #1",
@@ -852,43 +863,49 @@
             </div>
           </div>
           ${currentMode === "coach" ? `
-            <form onsubmit="addAttendanceSession(event)" class="card-surface rounded-2xl p-4 grid sm:grid-cols-6 gap-2.5">
-              <input id="att-cycle" placeholder="Block / Mesocycle" class="bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
-              <input id="att-isodate" type="date" class="bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
-              <input id="att-date" required placeholder="Tue 6:00 PM" class="bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
-              <input id="att-title" required placeholder="Session Title" class="bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
-              <input id="att-loc" placeholder="Ilam #1" class="bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
-              <button type="submit" class="bg-ucgold hover:bg-ucgold-light text-obsidian-950 font-bold text-xs rounded-xl py-2 transition">Add Session</button>
+            <form onsubmit="addAttendanceSession(event)" class="card-surface rounded-2xl p-4 grid sm:grid-cols-6 gap-2.5 items-start">
+              <textarea id="att-cycle" rows="2" placeholder="Block / Mesocycle" class="bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-xs text-white outline-none resize-y min-h-[42px]"></textarea>
+              <textarea id="att-isodate" rows="2" placeholder="DD/MM/YY" class="bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-xs text-white outline-none resize-y min-h-[42px]"></textarea>
+              <textarea id="att-date" rows="2" required placeholder="Tue 6:00 PM" class="bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-xs text-white outline-none resize-y min-h-[42px]"></textarea>
+              <textarea id="att-title" rows="2" required placeholder="Session Title" class="bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-xs text-white outline-none resize-y min-h-[42px]"></textarea>
+              <textarea id="att-loc" rows="2" placeholder="Ilam #1" class="bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-xl px-3 py-2 text-xs text-white outline-none resize-y min-h-[42px]"></textarea>
+              <button type="submit" class="bg-ucgold hover:bg-ucgold-light text-obsidian-950 font-bold text-xs rounded-xl py-2.5 transition">Add Session</button>
             </form>
             <div class="card-surface rounded-2xl p-4 space-y-2.5">
               <h2 class="text-xs font-bold uppercase tracking-wider text-ucgold">Manage Sessions &amp; Mesocycle Names</h2>
               <div class="space-y-2">
                 ${allSessions.map(s => `
-                  <div class="grid sm:grid-cols-6 gap-2 items-center bg-obsidian-900 border border-zinc-800 rounded-xl p-2">
-                    <input value="${(s.cycle || "").replace(/"/g, "&quot;")}" placeholder="Mesocycle name"
+                  <div class="grid sm:grid-cols-6 gap-2 items-start bg-obsidian-900 border border-zinc-800 rounded-xl p-2">
+                    <textarea rows="2" placeholder="Mesocycle name"
                       onchange="updateAttendanceSession('${s.id}', 'cycle', this.value)"
-                      class="bg-obsidian-950 border border-zinc-700 rounded-lg px-2 py-1.5 text-[11px] text-ucgold font-semibold outline-none"/>
-                    <input type="date" value="${s.isoDate || ""}"
+                      class="bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2 py-1.5 text-[11px] text-ucgold font-semibold outline-none resize-y min-h-[40px]">${(s.cycle || "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</textarea>
+                    <textarea rows="2" placeholder="DD/MM/YY"
                       onchange="updateAttendanceSession('${s.id}', 'isoDate', this.value)"
-                      class="bg-obsidian-950 border border-zinc-700 rounded-lg px-2 py-1.5 text-[11px] text-white outline-none"/>
-                    <input value="${(s.date || "").replace(/"/g, "&quot;")}" placeholder="Label (e.g. Tue 6pm)"
+                      class="bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2 py-1.5 text-[11px] text-white outline-none resize-y min-h-[40px]">${(s.isoDate || "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</textarea>
+                    <textarea rows="2" placeholder="Label (e.g. Tue 6pm)"
                       onchange="updateAttendanceSession('${s.id}', 'date', this.value)"
-                      class="bg-obsidian-950 border border-zinc-700 rounded-lg px-2 py-1.5 text-[11px] text-white outline-none"/>
-                    <input value="${(s.title || "").replace(/"/g, "&quot;")}" placeholder="Title"
+                      class="bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2 py-1.5 text-[11px] text-white outline-none resize-y min-h-[40px]">${(s.date || "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</textarea>
+                    <textarea rows="2" placeholder="Title"
                       onchange="updateAttendanceSession('${s.id}', 'title', this.value)"
-                      class="sm:col-span-2 bg-obsidian-950 border border-zinc-700 rounded-lg px-2 py-1.5 text-[11px] text-white outline-none"/>
-                    <button onclick="deleteAttendanceSession('${s.id}')" class="text-[11px] font-semibold text-zinc-500 hover:text-rose-400 py-1">Delete</button>
+                      class="bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2 py-1.5 text-[11px] text-white outline-none resize-y min-h-[40px]">${(s.title || "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</textarea>
+                    <textarea rows="2" placeholder="Location"
+                      onchange="updateAttendanceSession('${s.id}', 'location', this.value)"
+                      class="bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2 py-1.5 text-[11px] text-zinc-300 outline-none resize-y min-h-[40px]">${(s.location || "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</textarea>
+                    <button type="button" onclick="deleteAttendanceSession('${s.id}')"
+                      class="text-[11px] font-semibold text-zinc-500 hover:text-rose-400 transition px-2 py-1.5 rounded-lg bg-obsidian-950 border border-zinc-800 hover:border-rose-500/40">
+                      Delete
+                    </button>
                   </div>
                 `).join("")}
               </div>
             </div>
           ` : ""}
-          <div class="card-surface rounded-2xl overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse">
+          <div class="card-surface rounded-2xl overflow-x-auto pb-2" style="scrollbar-width: thin;">
+            <table class="w-max min-w-full text-xs text-left border-collapse">
               <thead>
                 <tr class="border-b border-zinc-800 text-zinc-400">
-                  <th class="p-3 font-bold sticky left-0 bg-obsidian-800 z-10">Player</th>
-                  ${sessions.map(s => `<th class="p-3 text-center whitespace-nowrap"><div class="text-ucgold text-[10px]">${s.cycle}</div><div class="text-white">${s.date}</div></th>`).join("")}
+                  <th class="p-3 font-bold sticky left-0 bg-obsidian-800 z-10 min-w-[140px] border-r border-zinc-800/80">Player</th>
+                  ${sessions.map(s => `<th class="p-3 text-center whitespace-nowrap ${currentMode === 'coach' ? 'min-w-[190px]' : 'min-w-[145px]'}"><div class="text-ucgold text-[10px]">${s.cycle}</div><div class="text-white">${s.date}</div></th>`).join("")}
                 </tr>
               </thead>
               <tbody class="divide-y divide-zinc-800/70">
@@ -896,12 +913,13 @@
                   const safeP = p.replace(/'/g, "\\'");
                   return `
                   <tr>
-                    <td class="p-3 font-semibold text-white whitespace-nowrap sticky left-0 bg-obsidian-800 z-10">${p}</td>
+                    <td class="p-3 font-semibold text-white whitespace-nowrap sticky left-0 bg-obsidian-800 z-10 border-r border-zinc-800/80">${p}</td>
                     ${sessions.map(s => {
                       const val = (s.records && s.records[p]) || "";
                       const note = (s.notes && s.notes[p]) || "";
                       const safeNote = note.replace(/"/g, "&quot;");
-                      return `<td class="p-2 align-top min-w-[130px]">
+                      const safeTextareaNote = note.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                      return `<td class="p-2 align-top ${currentMode === 'coach' ? 'min-w-[190px]' : 'min-w-[145px]'}">
                         <div class="flex flex-col gap-1">
                           <select onchange="setAttendanceStatus('${s.id}', '${safeP}', this.value)"
                             class="w-full rounded-lg border font-bold text-[11px] px-2 py-1.5 outline-none cursor-pointer transition ${badgeClass(val)}">
@@ -911,9 +929,15 @@
                             <option value="A" ${val === "A" ? "selected" : ""} class="bg-obsidian-900 text-rose-300">A - Absent</option>
                             <option value="E" ${val === "E" ? "selected" : ""} class="bg-obsidian-900 text-sky-300">E - Excused</option>
                           </select>
-                          <input type="text" value="${safeNote}" placeholder="Add note..."
-                            onchange="setAttendanceNote('${s.id}', '${safeP}', this.value)"
-                            class="w-full bg-obsidian-950/90 border border-zinc-800 focus:border-ucgold rounded-md px-2 py-1 text-[10px] text-zinc-300 placeholder:text-zinc-600 outline-none" />
+                          ${currentMode === "coach" ? `
+                            <textarea rows="2" placeholder="Add detailed notes..."
+                              onchange="setAttendanceNote('${s.id}', '${safeP}', this.value)"
+                              class="w-full bg-obsidian-950/90 border border-zinc-800 focus:border-ucgold rounded-md px-2 py-1.5 text-[10px] leading-snug text-zinc-200 placeholder:text-zinc-600 outline-none resize-y min-h-[44px]">${safeTextareaNote}</textarea>
+                          ` : `
+                            <textarea rows="2" placeholder="Add note..."
+                              onchange="setAttendanceNote('${s.id}', '${safeP}', this.value)"
+                              class="w-full bg-obsidian-950/90 border border-zinc-800 focus:border-ucgold rounded-md px-2 py-1.5 text-[10px] leading-snug text-zinc-300 placeholder:text-zinc-600 outline-none resize-y min-h-[40px]">${safeTextareaNote}</textarea>
+                          `}
                         </div>
                       </td>`;
                     }).join("")}
