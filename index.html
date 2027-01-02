@@ -758,11 +758,42 @@
       render();
     }
 
+    function setAttendanceStatus(sessionId, playerName, status) {
+      const s = (state.attendanceSessions || []).find(x => x.id === sessionId);
+      if (!s) return;
+      if (!s.records) s.records = {};
+      s.records[playerName] = status;
+      saveState();
+      showToast(`${playerName} updated to ${status || "—"}.`, "success");
+      render();
+    }
+
+    function setAttendanceNote(sessionId, playerName, note) {
+      const s = (state.attendanceSessions || []).find(x => x.id === sessionId);
+      if (!s) return;
+      if (!s.notes) s.notes = {};
+      s.notes[playerName] = note.trim();
+      saveState();
+      showToast("Note saved.", "success");
+    }
+
+    function getSortedAttendanceSessions(list) {
+      return [...(list || [])].sort((a, b) => {
+        const da = a.isoDate ? new Date(a.isoDate).getTime() : NaN;
+        const db = b.isoDate ? new Date(b.isoDate).getTime() : NaN;
+        if (!isNaN(da) && !isNaN(db)) return da - db;
+        if (!isNaN(da)) return -1;
+        if (!isNaN(db)) return 1;
+        return (a.date || "").localeCompare(b.date || "");
+      });
+    }
+
     function addAttendanceSession(e) {
       e.preventDefault();
       state.attendanceSessions.push({
         id: "att" + Date.now(),
         cycle: document.getElementById("att-cycle").value.trim() || "Mesocycle 1",
+        isoDate: document.getElementById("att-isodate").value || "",
         date: document.getElementById("att-date").value.trim(),
         title: document.getElementById("att-title").value.trim(),
         location: document.getElementById("att-loc").value.trim() || "Ilam #1",
@@ -773,9 +804,25 @@
       render();
     }
 
+    function updateAttendanceSession(id, field, value) {
+      const s = (state.attendanceSessions || []).find(x => x.id === id);
+      if (!s) return;
+      s[field] = value;
+      saveState();
+      showToast("Session updated.", "success");
+      render();
+    }
+
+    function deleteAttendanceSession(id) {
+      state.attendanceSessions = (state.attendanceSessions || []).filter(x => x.id !== id);
+      saveState();
+      showToast("Session removed.", "info");
+      render();
+    }
+
     function viewAttendance() {
       const roster = getSortedRoster();
-      const allSessions = state.attendanceSessions || [];
+      const allSessions = getSortedAttendanceSessions(state.attendanceSessions || []);
       const cycles = ["All", ...new Set(allSessions.map(s => s.cycle || "Mesocycle 1"))];
       if (!cycles.includes(attendanceCycleFilter)) attendanceCycleFilter = "All";
       const sessions = attendanceCycleFilter === "All"
@@ -785,13 +832,13 @@
         : v === "L" ? "bg-amber-600/30 text-amber-300 border-amber-500/40"
         : v === "A" ? "bg-rose-600/30 text-rose-300 border-rose-500/40"
         : v === "E" ? "bg-sky-600/30 text-sky-300 border-sky-500/40"
-        : "bg-obsidian-900 text-zinc-500 border-zinc-800";
+        : "bg-obsidian-900 text-zinc-400 border-zinc-800";
       return `
         <div class="space-y-5 animate-fade">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h1 class="text-2xl font-black text-white">Attendance Matrix</h1>
-              <p class="text-xs sm:text-sm text-zinc-400">${currentMode === "coach" ? "Click any cell to cycle: Present (P), Late (L), Absent (A), Excused (E)." : "Season attendance record (A–Z)."}</p>
+              <p class="text-xs sm:text-sm text-zinc-400">${currentMode === "coach" ? "Edit player attendance, rename mesocycles, or set session dates below. Sessions are sorted chronologically." : "Select your attendance status from the dropdown and add a note if needed."}</p>
             </div>
             <div class="flex flex-wrap gap-1.5">
               ${cycles.map(c => `
@@ -805,37 +852,73 @@
             </div>
           </div>
           ${currentMode === "coach" ? `
-            <form onsubmit="addAttendanceSession(event)" class="card-surface rounded-2xl p-4 grid sm:grid-cols-5 gap-2.5">
-              <input id="att-cycle" placeholder="Mesocycle 2" class="bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
+            <form onsubmit="addAttendanceSession(event)" class="card-surface rounded-2xl p-4 grid sm:grid-cols-6 gap-2.5">
+              <input id="att-cycle" placeholder="Block / Mesocycle" class="bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
+              <input id="att-isodate" type="date" class="bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
               <input id="att-date" required placeholder="Tue 6:00 PM" class="bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
               <input id="att-title" required placeholder="Session Title" class="bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
               <input id="att-loc" placeholder="Ilam #1" class="bg-obsidian-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none"/>
               <button type="submit" class="bg-ucgold hover:bg-ucgold-light text-obsidian-950 font-bold text-xs rounded-xl py-2 transition">Add Session</button>
             </form>
+            <div class="card-surface rounded-2xl p-4 space-y-2.5">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-ucgold">Manage Sessions &amp; Mesocycle Names</h2>
+              <div class="space-y-2">
+                ${allSessions.map(s => `
+                  <div class="grid sm:grid-cols-6 gap-2 items-center bg-obsidian-900 border border-zinc-800 rounded-xl p-2">
+                    <input value="${(s.cycle || "").replace(/"/g, "&quot;")}" placeholder="Mesocycle name"
+                      onchange="updateAttendanceSession('${s.id}', 'cycle', this.value)"
+                      class="bg-obsidian-950 border border-zinc-700 rounded-lg px-2 py-1.5 text-[11px] text-ucgold font-semibold outline-none"/>
+                    <input type="date" value="${s.isoDate || ""}"
+                      onchange="updateAttendanceSession('${s.id}', 'isoDate', this.value)"
+                      class="bg-obsidian-950 border border-zinc-700 rounded-lg px-2 py-1.5 text-[11px] text-white outline-none"/>
+                    <input value="${(s.date || "").replace(/"/g, "&quot;")}" placeholder="Label (e.g. Tue 6pm)"
+                      onchange="updateAttendanceSession('${s.id}', 'date', this.value)"
+                      class="bg-obsidian-950 border border-zinc-700 rounded-lg px-2 py-1.5 text-[11px] text-white outline-none"/>
+                    <input value="${(s.title || "").replace(/"/g, "&quot;")}" placeholder="Title"
+                      onchange="updateAttendanceSession('${s.id}', 'title', this.value)"
+                      class="sm:col-span-2 bg-obsidian-950 border border-zinc-700 rounded-lg px-2 py-1.5 text-[11px] text-white outline-none"/>
+                    <button onclick="deleteAttendanceSession('${s.id}')" class="text-[11px] font-semibold text-zinc-500 hover:text-rose-400 py-1">Delete</button>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
           ` : ""}
           <div class="card-surface rounded-2xl overflow-x-auto">
             <table class="w-full text-xs text-left border-collapse">
               <thead>
                 <tr class="border-b border-zinc-800 text-zinc-400">
-                  <th class="p-3 font-bold sticky left-0 bg-obsidian-800">Player</th>
+                  <th class="p-3 font-bold sticky left-0 bg-obsidian-800 z-10">Player</th>
                   ${sessions.map(s => `<th class="p-3 text-center whitespace-nowrap"><div class="text-ucgold text-[10px]">${s.cycle}</div><div class="text-white">${s.date}</div></th>`).join("")}
                 </tr>
               </thead>
               <tbody class="divide-y divide-zinc-800/70">
-                ${roster.map(p => `
+                ${roster.map(p => {
+                  const safeP = p.replace(/'/g, "\\'");
+                  return `
                   <tr>
-                    <td class="p-3 font-semibold text-white whitespace-nowrap sticky left-0 bg-obsidian-800">${p}</td>
+                    <td class="p-3 font-semibold text-white whitespace-nowrap sticky left-0 bg-obsidian-800 z-10">${p}</td>
                     ${sessions.map(s => {
                       const val = (s.records && s.records[p]) || "";
-                      return `<td class="p-2 text-center">
-                        <button onclick="cycleAttendanceStatus('${s.id}', '${p.replace(/'/g, "\\'")}')"
-                          class="w-8 h-8 rounded-lg border font-bold text-[11px] transition ${badgeClass(val)} ${currentMode === 'coach' ? 'cursor-pointer hover:scale-105' : 'cursor-default'}">
-                          ${val || "-"}
-                        </button>
+                      const note = (s.notes && s.notes[p]) || "";
+                      const safeNote = note.replace(/"/g, "&quot;");
+                      return `<td class="p-2 align-top min-w-[130px]">
+                        <div class="flex flex-col gap-1">
+                          <select onchange="setAttendanceStatus('${s.id}', '${safeP}', this.value)"
+                            class="w-full rounded-lg border font-bold text-[11px] px-2 py-1.5 outline-none cursor-pointer transition ${badgeClass(val)}">
+                            <option value="" ${val === "" ? "selected" : ""} class="bg-obsidian-900 text-zinc-300">—</option>
+                            <option value="P" ${val === "P" ? "selected" : ""} class="bg-obsidian-900 text-emerald-300">P - Present</option>
+                            <option value="L" ${val === "L" ? "selected" : ""} class="bg-obsidian-900 text-amber-300">L - Late</option>
+                            <option value="A" ${val === "A" ? "selected" : ""} class="bg-obsidian-900 text-rose-300">A - Absent</option>
+                            <option value="E" ${val === "E" ? "selected" : ""} class="bg-obsidian-900 text-sky-300">E - Excused</option>
+                          </select>
+                          <input type="text" value="${safeNote}" placeholder="Add note..."
+                            onchange="setAttendanceNote('${s.id}', '${safeP}', this.value)"
+                            class="w-full bg-obsidian-950/90 border border-zinc-800 focus:border-ucgold rounded-md px-2 py-1 text-[10px] text-zinc-300 placeholder:text-zinc-600 outline-none" />
+                        </div>
                       </td>`;
                     }).join("")}
-                  </tr>
-                `).join("")}
+                  </tr>`;
+                }).join("")}
               </tbody>
             </table>
           </div>
@@ -1270,10 +1353,38 @@
     function assignLineupPlayer(slotId, playerName) {
       const tsAll = ensureTeamSelection();
       const ts = tsAll[activeSelectionSquad];
-      ts.lineup[slotId] = playerName;
-      if (playerName) {
-        ts.bench = ts.bench.filter(n => n !== playerName);
-      }
+      const name = (playerName || "").trim();
+      if (!name) return;
+      ts.lineup[slotId] = name;
+      ts.bench = ts.bench.filter(n => n !== name);
+      saveState();
+      render();
+    }
+
+    function assignLineupFromSearch(slotId, rawValue) {
+      const val = (rawValue || "").trim();
+      if (!val) return;
+      const selectable = getSelectablePlayers();
+      const match = selectable.find(p => p.toLowerCase() === val.toLowerCase()) || val;
+      assignLineupPlayer(slotId, match);
+    }
+
+    function removeLineupPlayer(slotId) {
+      const tsAll = ensureTeamSelection();
+      tsAll[activeSelectionSquad].lineup[slotId] = "";
+      saveState();
+      render();
+    }
+
+    function addBenchPlayer(playerName) {
+      const tsAll = ensureTeamSelection();
+      const ts = tsAll[activeSelectionSquad];
+      const val = (playerName || "").trim();
+      if (!val) return;
+      const selectable = getSelectablePlayers();
+      const match = selectable.find(p => p.toLowerCase() === val.toLowerCase()) || val;
+      if (ts.bench.includes(match)) return;
+      ts.bench.push(match);
       saveState();
       render();
     }
@@ -1419,6 +1530,9 @@
 
             <!-- Starting Lineup Slot Selector + Shared Pool + Bench -->
             <div class="lg:col-span-2 space-y-4">
+              <datalist id="ts-available-datalist">
+                ${availablePool.map(p => `<option value="${p.replace(/"/g, '&quot;')}"></option>`).join("")}
+              </datalist>
               <div class="card-surface rounded-2xl p-4 space-y-3 max-h-[420px] overflow-y-auto">
                 <h2 class="text-sm font-bold text-white flex items-center justify-between">
                   <span class="flex items-center gap-2"><i data-lucide="shield" class="w-4 h-4 text-ucgold"></i> ${squadLabel} Lineup</span>
@@ -1434,11 +1548,9 @@
                           <span class="text-xs font-bold text-white truncate flex-1">${chosen}</span>
                           <button onclick="removeLineupPlayer('${slot.id}')" class="text-[11px] font-semibold text-zinc-500 hover:text-rose-400 shrink-0">Remove</button>
                         ` : `
-                          <select onchange="assignLineupPlayer('${slot.id}', this.value)"
-                            class="flex-1 bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2 py-1 text-xs text-zinc-300 outline-none">
-                            <option value="">Select player...</option>
-                            ${availablePool.map(p => `<option value="${p.replace(/"/g, '&quot;')}">${p}</option>`).join("")}
-                          </select>
+                          <input type="text" list="ts-available-datalist" placeholder="Search player..."
+                            onchange="assignLineupFromSearch('${slot.id}', this.value)"
+                            class="flex-1 bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2 py-1 text-xs text-zinc-200 placeholder:text-zinc-500 outline-none"/>
                         `}
                       </div>
                     `;
@@ -1466,10 +1578,9 @@
               <div class="card-surface rounded-2xl p-4 space-y-2.5">
                 <h2 class="text-sm font-bold text-white">${squadLabel} Bench (${ts.bench.length})</h2>
                 <div class="flex gap-2">
-                  <select id="ts-bench-select" class="flex-1 bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 outline-none">
-                    <option value="">Add to bench...</option>
-                    ${availablePool.map(p => `<option value="${p.replace(/"/g, '&quot;')}">${p}</option>`).join("")}
-                  </select>
+                  <input id="ts-bench-select" type="text" list="ts-available-datalist" placeholder="Search player for bench..."
+                    onkeydown="if(event.key==='Enter'){event.preventDefault(); addBenchPlayer(this.value);}"
+                    class="flex-1 bg-obsidian-950 border border-zinc-700 focus:border-ucgold rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 placeholder:text-zinc-500 outline-none"/>
                   <button onclick="addBenchPlayer(document.getElementById('ts-bench-select').value)"
                     class="bg-ucgold hover:bg-ucgold-light text-obsidian-950 font-bold text-xs px-3 py-1.5 rounded-lg transition">
                     Add
