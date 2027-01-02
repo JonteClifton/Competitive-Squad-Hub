@@ -359,19 +359,32 @@
     function saveState() {
       state.lastUpdated = Date.now();
       lastLocalWriteTime = Date.now();
+      const cleanState = JSON.parse(JSON.stringify(state));
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanState));
       } catch (err) {
         console.error("Failed to save state locally:", err);
       }
       if (cloudDb && !isRemoteUpdate) {
         isSavingToCloud = true;
         setSyncStatus("saving");
-        cloudDb.ref("hubState").set(state).then(() => {
+        let finished = false;
+        const safetyTimer = setTimeout(() => {
+          if (!finished) {
+            isSavingToCloud = false;
+            setSyncStatus("error", "Sync Timed Out");
+            showToast("Cloud sync timed out — check Firebase Rules or internet", "error");
+          }
+        }, 5000);
+        cloudDb.ref("hubState").set(cleanState).then(() => {
+          finished = true;
+          clearTimeout(safetyTimer);
           isSavingToCloud = false;
           lastLocalWriteTime = Date.now();
           setSyncStatus("live");
         }).catch(err => {
+          finished = true;
+          clearTimeout(safetyTimer);
           isSavingToCloud = false;
           console.error("Cloud sync write failed:", err);
           setSyncStatus("error", err.code === "PERMISSION_DENIED" ? "Firebase Rules Blocked" : "Write Failed");
@@ -388,10 +401,17 @@
       }
       setSyncStatus("saving");
       const ref = cloudDb.ref("hubState");
+      const connectTimer = setTimeout(() => {
+        if (document.getElementById("sync-status-pill")?.textContent.includes("Syncing")) {
+          setSyncStatus("error", "Connection Timed Out");
+        }
+      }, 6000);
       ref.on("value", (snapshot) => {
+        clearTimeout(connectTimer);
         const val = snapshot.val();
         if (!val) {
-          ref.set(state).then(() => setSyncStatus("live")).catch(err => {
+          const cleanState = JSON.parse(JSON.stringify(state));
+          ref.set(cleanState).then(() => setSyncStatus("live")).catch(err => {
             console.error("Initial cloud seed failed:", err);
             setSyncStatus("error", err.code === "PERMISSION_DENIED" ? "Firebase Rules Blocked" : "Seed Failed");
           });
@@ -416,6 +436,7 @@
         }
         isRemoteUpdate = false;
       }, (err) => {
+        clearTimeout(connectTimer);
         console.error("Cloud sync read failed:", err);
         setSyncStatus("error", err.code === "PERMISSION_DENIED" ? "Firebase Rules Blocked" : "Read Error");
         if (!hasShownSyncError) {
