@@ -287,6 +287,7 @@
     let cloudDb = null;
     let isRemoteUpdate = false;
     let isSavingToCloud = false;
+    let lastLocalWriteTime = 0;
     let hasShownSyncError = false;
     let autoSaveTimer = null;
 
@@ -357,6 +358,7 @@
 
     function saveState() {
       state.lastUpdated = Date.now();
+      lastLocalWriteTime = Date.now();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {
@@ -396,8 +398,8 @@
           return;
         }
         setSyncStatus("live");
-        // Skip echo while this device is actively pushing its own write
-        if (isSavingToCloud) return;
+        // Ignore echoes immediately after a local write so the UI never flickers back
+        if (isSavingToCloud || (Date.now() - lastLocalWriteTime < 1500)) return;
 
         isRemoteUpdate = true;
         const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -851,7 +853,15 @@
       const s = state.attendanceSessions[idx];
       if (!s.notes) s.notes = {};
       s.notes[playerName] = note;
-      saveState();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      if (cloudDb && !isRemoteUpdate) {
+        setSyncStatus("saving");
+        cloudDb.ref(`hubState/attendanceSessions/${idx}/notes/${encodeURIComponent(playerName).replace(/\./g, "%2E")}`).set(note)
+          .then(() => { setSyncStatus("live"); })
+          .catch(() => saveState());
+      } else {
+        saveState();
+      }
       showToast(`Note saved for ${playerName}.`, "success");
     }
 
@@ -878,36 +888,6 @@
       autoSaveTimer = setTimeout(() => {
         saveState();
       }, 450);
-    }
-
-    function setAttendanceNote(sessionId, playerName, note) {
-      const s = (state.attendanceSessions || []).find(x => x.id === sessionId);
-      if (!s) return;
-      if (!s.notes) s.notes = {};
-      s.notes[playerName] = note;
-      saveState();
-      showToast(`Note saved for ${playerName}.`, "success");
-    }
-
-    function autoSaveAttendanceNote(sessionId, playerName, note) {
-      const s = (state.attendanceSessions || []).find(x => x.id === sessionId);
-      if (!s) return;
-      if (!s.notes) s.notes = {};
-      s.notes[playerName] = note;
-      clearTimeout(autoSaveTimer);
-      autoSaveTimer = setTimeout(() => {
-        saveState();
-      }, 350);
-    }
-
-    function autoSaveAttendanceSession(id, field, value) {
-      const s = (state.attendanceSessions || []).find(x => x.id === id);
-      if (!s) return;
-      s[field] = value;
-      clearTimeout(autoSaveTimer);
-      autoSaveTimer = setTimeout(() => {
-        saveState();
-      }, 350);
     }
 
     function parseDDMMYY(str) {
@@ -1071,12 +1051,10 @@
                           ${currentMode === "coach" ? `
                             <textarea rows="2" placeholder="Add detailed notes..."
                               oninput="autoSaveAttendanceNote('${s.id}', '${safeP}', this.value)"
-                              onchange="setAttendanceNote('${s.id}', '${safeP}', this.value)"
                               class="w-full bg-obsidian-950/90 border border-zinc-800 focus:border-ucgold rounded-md px-2 py-1.5 text-[10px] leading-snug text-zinc-200 placeholder:text-zinc-600 outline-none resize-y min-h-[44px]">${safeTextareaNote}</textarea>
                           ` : `
                             <textarea rows="2" placeholder="Add note..."
                               oninput="autoSaveAttendanceNote('${s.id}', '${safeP}', this.value)"
-                              onchange="setAttendanceNote('${s.id}', '${safeP}', this.value)"
                               class="w-full bg-obsidian-950/90 border border-zinc-800 focus:border-ucgold rounded-md px-2 py-1.5 text-[10px] leading-snug text-zinc-300 placeholder:text-zinc-600 outline-none resize-y min-h-[40px]">${safeTextareaNote}</textarea>
                           `}
                         </div>
@@ -1550,22 +1528,6 @@
       const match = selectable.find(p => p.toLowerCase() === val.toLowerCase()) || val;
       if (ts.bench.includes(match)) return;
       ts.bench.push(match);
-      saveState();
-      render();
-    }
-
-    function removeLineupPlayer(slotId) {
-      const tsAll = ensureTeamSelection();
-      tsAll[activeSelectionSquad].lineup[slotId] = "";
-      saveState();
-      render();
-    }
-
-    function addBenchPlayer(playerName) {
-      const tsAll = ensureTeamSelection();
-      const ts = tsAll[activeSelectionSquad];
-      if (!playerName || ts.bench.includes(playerName)) return;
-      ts.bench.push(playerName);
       saveState();
       render();
     }
