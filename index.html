@@ -14,6 +14,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Firebase Realtime Database SDK (Compat for single-file HTML) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -269,6 +272,29 @@
     const ENABLE_PLAYER_GATE = false; // Set true to require squad passcode on load
     const STORAGE_KEY = "ucafc_wcs_hub_state_v1";
 
+    // Firebase Realtime Database Configuration (Live Cloud Sync)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDYVbi4i11eXlJEl3XrorLl-V19swA2jXE",
+      authDomain: "ucafc-women-s-premier-space.firebaseapp.com",
+      databaseURL: "https://ucafc-women-s-premier-space-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "ucafc-women-s-premier-space",
+      storageBucket: "ucafc-women-s-premier-space.firebasestorage.app",
+      messagingSenderId: "346971637691",
+      appId: "1:346971637691:web:429e38f1169d7a8728269e",
+      measurementId: "G-MG3LMHR5X5"
+    };
+
+    let cloudDb = null;
+    let isRemoteUpdate = false;
+    try {
+      if (window.firebase && firebaseConfig.databaseURL) {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        cloudDb = firebase.database();
+      }
+    } catch (err) {
+      console.error("Firebase init failed:", err);
+    }
+
     const DEFAULT_STATE = {
       roster: [
         "A. Bennett", "C. Davis", "E. Fraser", "G. Harris", "H. Jenkins",
@@ -350,8 +376,38 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {
-        console.error("Failed to save state:", err);
+        console.error("Failed to save state locally:", err);
       }
+      if (cloudDb && !isRemoteUpdate) {
+        cloudDb.ref("hubState").set(state).catch(err => {
+          console.error("Cloud sync write failed:", err);
+        });
+      }
+    }
+
+    function initCloudSync() {
+      if (!cloudDb) return;
+      const ref = cloudDb.ref("hubState");
+      ref.on("value", (snapshot) => {
+        const val = snapshot.val();
+        if (!val) {
+          // Seed cloud database on first ever load
+          ref.set(state).catch(err => console.error("Initial cloud seed failed:", err));
+          return;
+        }
+        isRemoteUpdate = true;
+        const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        state = { ...base, ...val };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error("Local cache sync failed:", err);
+        }
+        render();
+        isRemoteUpdate = false;
+      }, (err) => {
+        console.error("Cloud sync read failed:", err);
+      });
     }
 
     function getSortedRoster() {
@@ -1726,6 +1782,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       checkPlayerGate();
       render();
+      initCloudSync();
     });
   </script>
 </body>
